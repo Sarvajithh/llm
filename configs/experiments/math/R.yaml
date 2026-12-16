@@ -1,0 +1,11 @@
+# RFT: one more SFT epoch on the S model's own verified samples (scripts/math_pipeline.sh makes the data).
+extends: _expert.yaml
+arm: R
+stage: sft
+init_adapter: "{runs}/math/S/s{seed}/adapter"
+sft:
+  train: ["{run_dir}/data/rft.jsonl"]
+  num_train_epochs: 1
+  learning_rate: 5.0e-5
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16

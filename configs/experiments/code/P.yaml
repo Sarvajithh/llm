@@ -1,0 +1,17 @@
+# On-policy DPO (+NLL, RPO) on pairs sampled from the R model; reference = R adapter.
+extends: _expert.yaml
+arm: P
+stage: dpo
+init_adapter: "{runs}/code/R/s{seed}/adapter"
+model: {max_seq_length: 4096}
+dpo:
+  train: ["{run_dir}/data/dpo_pairs.jsonl"]
+  beta: 0.1
+  rpo_alpha: 1.0
+  max_length: 4096
+  max_prompt_length: 1024
+  num_train_epochs: 1
+  learning_rate: 5.0e-6
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  precompute_ref_log_probs: false

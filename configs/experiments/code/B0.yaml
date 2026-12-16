@@ -1,0 +1,4 @@
+extends: _expert.yaml
+arm: B0
+stage: eval
+adapter: none

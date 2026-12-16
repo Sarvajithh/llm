@@ -1,0 +1,78 @@
+# Expert datasets for POST_TRAINING_PLAN.md (Qwen3-1.7B-Base; Math and Code experts).
+#   python -m nemotron_prep.cli run   -c configs/default.yaml                     -> out/
+#   python -m nemotron_prep.cli run   -c configs/default.yaml --naive --out out_naive   (N1 ablation input)
+#   python -m nemotron_prep.cli build -c configs/experts.yaml                     -> data/experts/
+#   python -m nemotron_prep.cli build -c configs/experts.yaml --naive             -> data/experts_naive/
+# Budgets below are STARTING POINTS: fix them after the pilot (build_report.md token survival, throughput).
+
+build:
+  input_dir: out
+  naive_input_dir: out_naive
+  output_dir: data/experts
+  naive_output_dir: data/experts_naive
+  seed: 1234
+  tokenizer: Qwen/Qwen3-1.7B          # same tokenizer/chat template as Qwen3-1.7B-Base
+  split: {buckets: 1000, test: 30, validation: 20}   # 3% test, 2% validation, by problem, across all pools
+  max_eval_items: 1000
+  max_stratum_share: 0.35
+  survival_thresholds: [1024, 2048, 4096, 8192]
+  decontamination:
+    ngram: 13
+    against_heldout: true             # train items sharing a 13-gram with ANY held-out problem are dropped
+    benchmarks:
+      - {name: gsm8k, hf_id: openai/gsm8k, files: [main/test-00000-of-00001.parquet], fields: [question]}
+      - {name: math500, hf_id: HuggingFaceH4/MATH-500, files: [test.jsonl], fields: [problem]}
+      - {name: aime2024, hf_id: HuggingFaceH4/aime_2024, files: [data/train-00000-of-00001.parquet], fields: [problem]}
+      - {name: aime2025, hf_id: math-ai/aime25, files: [test.jsonl], fields: [problem]}
+      - {name: humanevalplus, hf_id: evalplus/humanevalplus, files: [data/test-00000-of-00001-5973903632b82d40.parquet], fields: [prompt]}
+      - {name: mbppplus, hf_id: evalplus/mbppplus, files: [data/test-00000-of-00001-d5781c9c51e02795.parquet], fields: [prompt]}
+      # ~4.5 GB (hidden tests are inside the files); downloaded once, only the n-gram index is cached
+      - {name: livecodebench, hf_id: livecodebench/code_generation_lite,
+         files: [test.jsonl, test2.jsonl, test3.jsonl, test4.jsonl, test5.jsonl, test6.jsonl], fields: [question_content]}
+
+experts:
+  math:
+    pools:
+      sft:                            # distillation: verified reasoning traces, thinking mode
+        stage: dpo_pending
+        sources: [sft_math_v4]
+        thinking: true
+        max_tokens: 8192
+        per_problem: 1                # shortest verified trace per problem
+        budget: {tokens: 80000000}
+        strata: [subdomain]
+      rl:                             # prompts for RFT / on-policy DPO / GRPO, and held-out eval
+        stage: grpo
+        sources: [rl_math_v2]
+        thinking: true
+        max_prompt_tokens: 1024
+        strata: [subdomain]
+
+  code:
+    pools:
+      sft_general:                    # phase A: general coding, mostly plain answers
+        stage: dpo_pending
+        sources: [sft_code_opencodeinstruct, sft_code_kodcode, sft_code_exercism]
+        thinking: false
+        max_tokens: 2048
+        budget: {tokens: 30000000}
+        strata: [provenance.source_name, subdomain]
+      sft_competitive:                # phase B: short verified competitive traces, thinking mode
+        stage: dpo_pending
+        sources: [sft_competitive_programming_v2]
+        thinking: true
+        max_tokens: 8192
+        budget: {tokens: 30000000}
+        strata: [subdomain]
+      rl_general:
+        stage: grpo
+        sources: [rl_code_kodcode]
+        thinking: false
+        max_prompt_tokens: 1024
+        strata: [provenance.source_meta.gpt_difficulty]
+      rl_competitive:                 # easy -> medium curriculum is decided after the base pass-rate pilot
+        stage: grpo
+        sources: [rl_coding_competitive, rl_code_deepcoder]
+        thinking: true
+        max_prompt_tokens: 1024
+        strata: [provenance.source_name]

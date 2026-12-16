@@ -1,156 +1,88 @@
-"""Shared training setup helpers."""
-
+"""Shared trainer plumbing: TRL config construction, tracking, VRAM / throughput measurement."""
 from __future__ import annotations
 
+import dataclasses
+import json
 import logging
-import random
-import inspect
 import os
+import time
+from pathlib import Path
 from typing import Any
 
-# Must be set before PyTorch initializes the CUDA allocator.
-os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
-
-logger = logging.getLogger(__name__)
+log = logging.getLogger(__name__)
 
 
-def supported_kwargs(callable_obj: Any, values: dict[str, Any]) -> dict[str, Any]:
-    """Drop optional arguments absent from the installed Transformers/TRL API."""
-    parameters = inspect.signature(callable_obj).parameters
-    return {key: value for key, value in values.items() if key in parameters}
+def build_trl_config(cls, values: dict[str, Any]):
+    """Instantiate a TRL *Config with only the fields this TRL version knows; report the rest.
+
+    TRL renames arguments between releases; unknown ones are dropped with a warning instead of crashing a run."""
+    known = {f.name for f in dataclasses.fields(cls)}
+    used = {k: v for k, v in values.items() if k in known and v is not None}
+    dropped = sorted(k for k in values if k not in known)
+    if dropped:
+        log.warning("%s does not accept %s in this TRL version: ignored", cls.__name__, dropped)
+    return cls(**used), dropped
 
 
-def seed_everything(seed: int) -> None:
-    """Set Python and (when installed) framework random seeds."""
-    random.seed(seed)
-    try:
-        import torch
-        torch.manual_seed(seed)
-        if torch.cuda.is_available():
-            torch.cuda.manual_seed_all(seed)
-            logger.info("CUDA memory: allocated=%d reserved=%d", torch.cuda.memory_allocated(),
-                        torch.cuda.memory_reserved())
-    except ImportError:
-        logger.debug("PyTorch is not installed; seeded Python random only")
+def common_args(cfg: dict[str, Any], section: dict[str, Any]) -> dict[str, Any]:
+    tr = cfg.get("tracking", {})
+    run_name = f"{cfg['expert']}-{cfg['arm']}-s{cfg.get('seed', 1)}"
+    if tr.get("wandb_project"):
+        os.environ.setdefault("WANDB_PROJECT", tr["wandb_project"])
+    base = {"output_dir": str(Path(cfg["run_dir"]) / "checkpoints"), "run_name": run_name, "seed": cfg.get("seed", 1),
+            "data_seed": cfg.get("seed", 1), "report_to": tr.get("report_to", "none"), "bf16": True,
+            "logging_steps": 10, "save_strategy": "steps", "save_steps": 200, "save_total_limit": 2,
+            "gradient_checkpointing": True, "optim": "paged_adamw_8bit", "lr_scheduler_type": "cosine",
+            "warmup_ratio": 0.03, "weight_decay": 0.0, "max_grad_norm": 1.0, "dataloader_num_workers": 0}
+    base.update({k: v for k, v in section.items() if k not in ("train", "validation", "limit", "eval_limit")})
+    return base
 
 
-def load_training_components(model_path: str, *, quantization: str | None,
-                             lora: dict[str, Any],
-                             adapter_path: str | None = None,
-                             attention_implementation: str = "sdpa") -> tuple[Any, Any]:
-    """Load a local model/tokenizer and apply optional QLoRA; never downloads implicitly."""
-    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+class ResourceCallback:
+    """Logs peak VRAM and trained tokens/s; writes run_dir/resources.json at the end (pilot measurements)."""
 
-    kwargs: dict[str, Any] = {"local_files_only": True, "device_map": "auto",
-                              "attn_implementation": attention_implementation}
-    if quantization == "4bit":
-        kwargs["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True,
-                                                           bnb_4bit_quant_type="nf4",
-                                                           bnb_4bit_compute_dtype="bfloat16",
-                                                           bnb_4bit_use_double_quant=True)
-    model = AutoModelForCausalLM.from_pretrained(model_path, **kwargs)
-    tokenizer = AutoTokenizer.from_pretrained(model_path, local_files_only=True)
-    try:
-        import torch
-        if torch.cuda.is_available():
-            logger.info("Post-load CUDA memory: allocated=%d reserved=%d",
-                        torch.cuda.memory_allocated(), torch.cuda.memory_reserved())
-    except ImportError:
-        pass
-    if adapter_path:
-        from peft import PeftModel
-        if quantization == "4bit":
-            model = prepare_model_for_kbit_training(model)
-        model = PeftModel.from_pretrained(model, adapter_path, is_trainable=True)
-    elif lora.get("enabled", True):
-        if quantization == "4bit":
-            model = prepare_model_for_kbit_training(model)
-        config = LoraConfig(r=int(lora.get("r", 16)), lora_alpha=int(lora.get("alpha", 32)),
-                            lora_dropout=float(lora.get("dropout", 0.0)),
-                            target_modules=lora.get("target_modules"), task_type="CAUSAL_LM")
-        model = get_peft_model(model, config)
-    if hasattr(model, "config"):
-        model.config.use_cache = False
-    return model, tokenizer
+    def __new__(cls, run_dir: str):
+        from transformers import TrainerCallback
 
+        class _CB(TrainerCallback):
+            def __init__(self):
+                self.t0 = None
+                self.tokens = 0
 
-def training_arguments(config: dict[str, Any], output_dir: str,
-                       args_class: Any = None, extra: dict[str, Any] | None = None) -> Any:
-    """Create shared Transformers training arguments with reproducible settings."""
-    if args_class is None:
-        from transformers import TrainingArguments
-        args_class = TrainingArguments
+            def on_train_begin(self, args, state, control, **kw):
+                import torch
+                if torch.cuda.is_available():
+                    torch.cuda.reset_peak_memory_stats()
+                self.t0 = time.time()
 
-    values = dict(output_dir=output_dir, seed=int(config.get("seed", 42)),
-        per_device_train_batch_size=int(config.get("per_device_train_batch_size", 1)),
-        gradient_accumulation_steps=int(config.get("gradient_accumulation_steps", 1)),
-        learning_rate=float(config.get("learning_rate", 2e-5)),
-        num_train_epochs=float(config.get("num_train_epochs", 1)),
-        logging_steps=int(config.get("logging_steps", 10)), save_steps=int(config.get("save_steps", 250)),
-        bf16=config.get("precision", "bf16") == "bf16",
-        fp16=config.get("precision", "bf16") == "fp16",
-        gradient_checkpointing=bool(config.get("gradient_checkpointing", True)),
-        gradient_checkpointing_kwargs={"use_reentrant": False},
-        optim=config.get("optim", "paged_adamw_8bit"),
-        eval_strategy="steps" if config.get("do_eval", False) else "no",
-        evaluation_strategy="steps" if config.get("do_eval", False) else "no",
-        eval_steps=int(config.get("eval_steps", config.get("logging_steps", 10))),
-        report_to="none")
-    values.update(extra or {})
-    values["use_liger_kernel"] = liger_enabled(config)
-    return args_class(**supported_kwargs(args_class, values))
+            def on_log(self, args, state, control, logs=None, **kw):
+                import torch
+                if logs is None:
+                    return
+                if torch.cuda.is_available():
+                    logs["peak_vram_gb"] = round(torch.cuda.max_memory_allocated() / 2**30, 3)
+                ntok = getattr(state, "num_input_tokens_seen", 0) or 0
+                if ntok and self.t0:
+                    logs["tokens_per_s"] = round(ntok / max(1e-6, time.time() - self.t0), 1)
+
+            def on_train_end(self, args, state, control, **kw):
+                import torch
+                out = {"seconds": round(time.time() - (self.t0 or time.time()), 1),
+                       "global_steps": state.global_step,
+                       "input_tokens_seen": getattr(state, "num_input_tokens_seen", None)}
+                if torch.cuda.is_available():
+                    out["peak_vram_gb"] = round(torch.cuda.max_memory_allocated() / 2**30, 3)
+                    out["gpu"] = torch.cuda.get_device_name(0)
+                if out["input_tokens_seen"]:
+                    out["tokens_per_s"] = round(out["input_tokens_seen"] / max(1e-6, out["seconds"]), 1)
+                Path(run_dir).mkdir(parents=True, exist_ok=True)
+                (Path(run_dir) / "resources.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+
+        return _CB()
 
 
-def liger_enabled(config: dict[str, Any]) -> bool:
-    """Enable Liger only when requested and installed; otherwise use native kernels."""
-    if not config.get("use_liger_kernel", False):
-        return False
-    try:
-        import liger_kernel  # noqa: F401
-    except ImportError:
-        logger.warning("Liger requested but not installed; continuing with native kernels")
-        return False
-    return True
-
-
-def memory_monitor_callbacks(config: dict[str, Any]) -> list[Any]:
-    """Return a callback that logs peak allocated VRAM after warmup training steps."""
-    warmup_steps = int(config.get("memory_check_steps", 20))
-    budget_gb = float(config.get("memory_budget_gb", 7.2))
-    if warmup_steps <= 0:
-        return []
-    from transformers import TrainerCallback
-
-    class PeakCudaMemoryCallback(TrainerCallback):
-        reported = False
-
-        def on_train_begin(self, args, state, control, **kwargs):
-            import torch
-            if torch.cuda.is_available():
-                torch.cuda.reset_peak_memory_stats()
-
-        def on_step_end(self, args, state, control, **kwargs):
-            if state.global_step >= warmup_steps:
-                self.report()
-            return control
-
-        def on_train_end(self, args, state, control, **kwargs):
-            self.report()
-            return control
-
-        def report(self):
-            if self.reported:
-                return
-            import torch
-            if not torch.cuda.is_available():
-                return
-            peak_gb = torch.cuda.max_memory_allocated() / (1024 ** 3)
-            reserved_gb = torch.cuda.max_memory_reserved() / (1024 ** 3)
-            logger.info("CUDA peak memory after warmup: allocated=%.2f GiB reserved=%.2f GiB "
-                        "(allocated budget %.2f GiB)", peak_gb, reserved_gb, budget_gb)
-            if peak_gb > budget_gb:
-                logger.warning("Peak VRAM exceeded configured headroom budget")
-            self.reported = True
-
-    return [PeakCudaMemoryCallback()]
+def to_hf_dataset(rows: list[dict[str, Any]]):
+    from datasets import Dataset
+    if not rows:
+        raise ValueError("empty dataset")
+    return Dataset.from_list(rows)

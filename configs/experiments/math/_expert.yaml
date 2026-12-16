@@ -1,0 +1,12 @@
+extends: ../../base.yaml
+expert: math
+eval:
+  prompts: ["{data}/math/rl/generation_{split}.jsonl"]   # {split} = test | validation (eval --split)
+  k: 8
+  max_tokens: 4096
+  pass_k: [1, 4, 8]
+lm_eval:
+  tasks: [gsm8k, minerva_math]     # check names with `lm_eval --tasks list`; add aime when available
+  apply_chat_template: true
+  max_model_len: 8192
+  gen_kwargs: {temperature: 0.6, top_p: 0.95, max_gen_toks: 4096}

@@ -1,0 +1,12 @@
+# SFT (distillation) on shortest verified traces <= 8K tokens.
+extends: _expert.yaml
+arm: S
+stage: sft
+sft:
+  train: ["{data}/math/sft/train.jsonl"]
+  validation: ["{data}/math/sft/validation.jsonl"]
+  num_train_epochs: 1
+  learning_rate: 1.0e-4
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  packing: false

@@ -1,6 +1,7 @@
 """Output writers. Layout:  <out>/<stage>/<domain>/part-00000.jsonl[.gz] | .parquet
 
-JSONL keeps nested fields as JSON. Parquet stores EVERY column as string, with non-string values
+JSONL keeps nested fields as JSON. Parquet is written incrementally in row groups of
+run.parquet_row_group_rows (default 2,000), so a 50k-row shard is never held in memory. Parquet stores EVERY column as string, with non-string values
 (prompt as messages, verifier_metadata, provenance) JSON-encoded, because verifier payloads are
 heterogeneous and cannot share one Arrow struct schema. Decode with json.loads.
 """
@@ -15,11 +16,18 @@ from typing import Any, Dict, Optional, Tuple
 from .utils import json_default
 
 
+def _next_shard_index(directory: Path) -> int:
+    idx = [int(p.name[5:10]) for p in directory.glob("part-*") if p.name[5:10].isdigit()]
+    return max(idx) + 1 if idx else 0
+
+
 class _Sink:
-    def __init__(self, directory: Path, fmt: str, compress: bool, shard_size: int):
+    def __init__(self, directory: Path, fmt: str, compress: bool, shard_size: int,
+                 row_group_rows: int = 2_000, resume: bool = False):
         self.dir, self.fmt, self.compress, self.shard_size = directory, fmt, compress, shard_size
+        self.row_group_rows = max(1, row_group_rows)
         self.dir.mkdir(parents=True, exist_ok=True)
-        self.idx = 0
+        self.idx = _next_shard_index(self.dir) if resume else 0   # resume never overwrites earlier shards
         self.n_in_shard = 0
         self.total = 0
         self._fh = None
@@ -45,7 +53,7 @@ class _Sink:
             elif set(row) != set(self._keys):
                 raise ValueError(f"parquet schema drift: {sorted(row)} vs {sorted(self._keys)}")
             self._buf.append(row)
-            if len(self._buf) >= 1000:
+            if len(self._buf) >= self.row_group_rows:   # one row group; the shard is never held in memory
                 self._flush_parquet()
         self.n_in_shard += 1
         self.total += 1
@@ -83,15 +91,18 @@ class _Sink:
 
 
 class OutputWriter:
-    def __init__(self, root: Path, fmt: str, compress: bool, shard_size: int):
+    def __init__(self, root: Path, fmt: str, compress: bool, shard_size: int,
+                 row_group_rows: int = 2_000, resume: bool = False):
         self.root, self.fmt, self.compress, self.shard_size = root, fmt, compress, shard_size
+        self.row_group_rows, self.resume = row_group_rows, resume
         self._sinks: Dict[Tuple[str, str], _Sink] = {}
         self._plain: Dict[str, Any] = {}
 
     def write(self, stage: str, group: str, rec: Dict[str, Any]) -> None:
         key = (stage, group)
         if key not in self._sinks:
-            self._sinks[key] = _Sink(self.root / stage / group, self.fmt, self.compress, self.shard_size)
+            self._sinks[key] = _Sink(self.root / stage / group, self.fmt, self.compress, self.shard_size,
+                                     self.row_group_rows, self.resume)
         self._sinks[key].write(rec)
 
     def append_jsonl(self, rel: str, obj: Dict[str, Any]) -> None:
@@ -99,8 +110,10 @@ class OutputWriter:
         if rel not in self._plain:
             p = self.root / rel
             p.parent.mkdir(parents=True, exist_ok=True)
-            self._plain[rel] = open(p, "w", encoding="utf-8")
-        self._plain[rel].write(json.dumps(obj, ensure_ascii=False, default=json_default) + "\n")
+            self._plain[rel] = open(p, "a" if self.resume else "w", encoding="utf-8")
+        fh = self._plain[rel]
+        fh.write(json.dumps(obj, ensure_ascii=False, default=json_default) + "\n")
+        fh.flush()          # rejection/quarantine samples survive a crash
 
     def close(self) -> None:
         for s in self._sinks.values():

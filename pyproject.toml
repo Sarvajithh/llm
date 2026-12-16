@@ -3,28 +3,50 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "local-llm-training"
-version = "0.1.0"
-description = "Configurable local post-training workflows for language models"
+name = "qwen3-experts"
+version = "0.2.0"
+description = "Math and Code expert adapters for Qwen3-1.7B-Base on one 8 GB GPU: data, SFT, RFT/DPO, GRPO, evaluation"
 readme = "README.md"
-requires-python = ">=3.10"
-dependencies = ["PyYAML>=6.0"]
+requires-python = ">=3.10,<3.13"
+# Data pipeline (rl_data/) and config handling; enough for `build`, tests and scoring.
+dependencies = [
+  "PyYAML>=6.0",
+  "datasets>=3.0",
+  "huggingface_hub>=0.30",
+  "pyarrow>=17.0",
+  "transformers>=4.51",       # Qwen3 tokenizer and chat template
+  "math-verify>=0.7",
+]
 
 [project.optional-dependencies]
-training = ["torch>=2.2", "transformers>=4.45", "trl>=0.22.1", "peft>=0.13", "accelerate>=1.0", "bitsandbytes>=0.44"]
-performance = ["liger-kernel>=0.5"]
-data = ["datasets>=3.0", "pyarrow>=17.0"]
-model-download = ["huggingface-hub>=0.25"]
-math = ["sympy>=1.13"]
-dev = ["pytest>=8.0", "pytest-mock>=3.14", "ruff>=0.7"]
+# Linux / WSL2 with CUDA. `uv sync --extra train --extra unsloth` (default backend) or `--extra train` (backend: trl).
+train = [
+  "torch>=2.6",
+  "trl>=0.21",                # GRPO loss_type dapo/dr_grpo, epsilon_high, DPO ref_adapter_name
+  "peft>=0.15",
+  "accelerate>=1.4",
+  "bitsandbytes>=0.45",
+  "vllm>=0.9",                # FP8 KV cache, LoRA serving, GRPO colocate
+  "liger-kernel>=0.5",
+  "wandb>=0.19",
+]
+unsloth = ["unsloth>=2025.6"]
+eval = ["lm-eval[vllm]>=0.4.8"]
+dev = ["pytest>=8.0", "ruff>=0.7"]
 
 [tool.setuptools.packages.find]
 include = ["src*"]
 
+[tool.uv]
+# torch / vllm / unsloth must agree on CUDA builds: resolve once on the WSL2 machine with `uv lock`
+# and commit uv.lock; every run then uses exactly those versions.
+environments = ["sys_platform == 'linux'"]   # WSL2 Ubuntu; vLLM has no Windows wheels
+
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests"]          # rl_data has its own suite: cd rl_data && pytest
 addopts = "-ra"
+pythonpath = ["."]
 
 [tool.ruff]
-line-length = 100
+line-length = 120
 target-version = "py310"

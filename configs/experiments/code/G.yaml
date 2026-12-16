@@ -1,0 +1,20 @@
+# GRPO with partial credit (fraction of tests passed), easy -> medium curriculum.
+extends: _expert.yaml
+arm: G
+stage: grpo
+init_adapter: "{runs}/code/P/s{seed}/adapter"
+model: {max_seq_length: 4096}
+grpo:
+  train: ["{run_dir}/data/grpo_prompts.jsonl"]
+  num_generations: 6
+  per_device_train_batch_size: 6          # one prompt group per step on 8 GB
+  gradient_accumulation_steps: 4
+  max_prompt_length: 1024
+  max_completion_length: 3072
+  learning_rate: 1.0e-6
+  max_steps: 500
+  temperature: 1.0
+  epsilon_high: 0.28
+  vllm_gpu_memory_utilization: 0.35
+  overlong: {buffer: 512, weight: 1.0}
+  curriculum: easy_to_hard              # prompts ordered by pass rate (needs TRL shuffle_dataset)

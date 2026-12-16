@@ -1,0 +1,35 @@
+# Shared settings for every run. Arms extend an expert file, which extends this one.
+# Placeholders: {expert} {arm} {seed} {runs} {data} {run_dir}
+seed: 1
+backend: unsloth                  # unsloth | trl (plain Transformers + PEFT; needed for lora.init: pissa)
+paths:
+  data: rl_data/data/experts      # output of `rl_data build`
+  runs: runs
+model:
+  name: Qwen/Qwen3-1.7B-Base      # pilot: --set model.name=Qwen/Qwen3-0.6B-Base
+  chat_template_from: Qwen/Qwen3-1.7B
+  max_seq_length: 8192
+  load_in_4bit: true
+lora:
+  r: 64
+  alpha: 64
+  dropout: 0.0
+  targets: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  init: default                   # default | pissa (backend: trl + `prepare-pissa` first)
+  pissa_dir: runs/pissa/{seed}
+tracking:
+  report_to: wandb                # none to disable
+  wandb_project: qwen3-1.7b-experts
+sampling:                         # vLLM, used by sample / eval
+  gpu_memory_utilization: 0.85
+  kv_cache_dtype: fp8
+  max_model_len: 6144
+  max_num_seqs: 64
+  temperature: 0.6
+  top_p: 0.95
+sandbox:
+  runner: docker
+  image: llm-sandbox:py311
+  timeout_per_test: 4
+  max_total_seconds: 60
+  max_workers: 6

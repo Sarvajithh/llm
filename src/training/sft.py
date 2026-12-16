@@ -1,54 +1,33 @@
-"""Supervised fine-tuning / response-level distillation."""
-
+"""SFT (distillation, RFT): completion-only loss on pre-rendered Qwen3 prompt/completion text."""
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
-from src.training.common import (load_training_components, memory_monitor_callbacks,
-                                seed_everything, supported_kwargs, training_arguments)
+from src.config import save_resolved
+from src.data import sft_rows
+from src.training.backend import cuda_memory_env, load_for_training, save_adapter
+from src.training.common import ResourceCallback, build_trl_config, common_args, to_hf_dataset
 
 
-class SFTTrainer:
-    """Run response-level SFT using TRL's trainer implementation."""
+def run_sft(cfg: dict[str, Any]) -> Path:
+    cuda_memory_env()
+    model, tok = load_for_training(cfg)          # Unsloth must be imported before trl
+    from trl import SFTConfig, SFTTrainer
 
-    def train(self, config: dict[str, Any], model_path: str, dataset: Any,
-              eval_dataset: Any | None = None) -> Any:
-        from trl import SFTConfig, SFTTrainer as TRLSFTTrainer
-
-        seed_everything(int(config.get("seed", 42)))
-        model, tokenizer = load_training_components(model_path, quantization=config.get("quantization"),
-                                                     lora=config.get("lora", {}),
-                                                     adapter_path=config.get("initial_adapter"),
-                                                     attention_implementation=config.get(
-                                                         "attention_implementation", "sdpa"))
-        def format_rows(rows: Any) -> Any:
-            def render(row: dict[str, str]) -> dict[str, str]:
-                prompt, response = row["prompt"], row["response"]
-                if getattr(tokenizer, "chat_template", None):
-                    messages = [{"role": "user", "content": prompt},
-                                {"role": "assistant", "content": response}]
-                    text = tokenizer.apply_chat_template(messages, tokenize=False,
-                                                         add_generation_prompt=False)
-                else:
-                    text = f"User:\n{prompt}\n\nAssistant:\n{response}{tokenizer.eos_token or ''}"
-                return {"text": text}
-            return rows.map(render, remove_columns=rows.column_names)
-
-        train_dataset = format_rows(dataset)
-        validation = format_rows(eval_dataset) if eval_dataset is not None and len(eval_dataset) else None
-        trainer_values = dict(model=model, args=training_arguments(
-                                  config, config["output_dir"], SFTConfig,
-                                  extra={"max_length": int(config.get("max_seq_length", 2048)),
-                                         "dataset_text_field": "text",
-                                         "packing": bool(config.get("packing", True))}),
-                              train_dataset=train_dataset, eval_dataset=validation,
-                              callbacks=memory_monitor_callbacks(config),
-                              processing_class=tokenizer, tokenizer=tokenizer,
-                              max_seq_length=int(config.get("max_seq_length", 2048)),
-                              max_length=int(config.get("max_seq_length", 2048)),
-                              dataset_text_field="text")
-        trainer = TRLSFTTrainer(**supported_kwargs(TRLSFTTrainer, trainer_values))
-        result = trainer.train(resume_from_checkpoint=config.get("resume_from_checkpoint"))
-        trainer.save_model(config["output_dir"])
-        tokenizer.save_pretrained(config["output_dir"])
-        return result
+    s = cfg["sft"]
+    train = sft_rows(s["train"], tok, s.get("limit"))
+    val = sft_rows(s["validation"], tok, s.get("eval_limit", 500)) if s.get("validation") else None
+    args = common_args(cfg, s)
+    args.update({"max_length": cfg["model"]["max_seq_length"], "completion_only_loss": True,
+                 "dataset_num_proc": 1, "include_num_input_tokens_seen": True})
+    if val:
+        args.setdefault("eval_strategy", "steps")
+        args.setdefault("eval_steps", args.get("save_steps", 200))
+    targs, _ = build_trl_config(SFTConfig, args)
+    trainer = SFTTrainer(model=model, args=targs, train_dataset=to_hf_dataset(train),
+                         eval_dataset=to_hf_dataset(val) if val else None, processing_class=tok,
+                         callbacks=[ResourceCallback(cfg["run_dir"])])
+    save_resolved(cfg, cfg["run_dir"])
+    trainer.train(resume_from_checkpoint=cfg.get("resume") or None)
+    return save_adapter(trainer.model, tok, Path(cfg["run_dir"]) / "adapter", cfg)

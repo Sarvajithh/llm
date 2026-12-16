@@ -133,3 +133,36 @@ def test_classifier_cuda_override_and_auto():
     assert cls.domain == "cuda_programming" and cls.method == "cuda_override"
     auto = cfg_for({"name": "a", "hf_id": "x/a", "role": "preference"})
     assert classify("Tell me a joke about cats", "ok", src(auto), {}).domain is None
+
+
+def test_standalone_prompt_with_generic_words_is_not_referential():
+    cfg = cfg_for({"name": "s", "hf_id": "x/y", "role": "sft", "domain_hint": "general_coding"})
+    row = {"messages": [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hello"},
+                        {"role": "user", "content": "Now write a function that checks if it is a palindrome."},
+                        {"role": "assistant", "content": "def p(s): return s == s[::-1]"}]}
+    out = extract_sft(row, src(cfg), cfg["extraction"])
+    assert len(out["prompt_msgs"]) == 1
+    row["messages"][2]["content"] = "Fix the error in the code above, it still fails on empty input."
+    out = extract_sft(row, src(cfg), cfg["extraction"])
+    assert out["ctx_info"]["context_expanded"]
+
+
+@pytest.mark.parametrize("raw,clean,kind", [
+    ("42", "42", "numeric"), (" -3.5 ", "-3.5", "numeric"), ("$\\frac{3}{4}$", "\\frac{3}{4}", "numeric"),
+    ("1,000", "1,000", "numeric"), ("\\(2\\sqrt{3}\\)", "2\\sqrt{3}", "expression"), ("\\[x^2+1\\]\r\n", "x^2+1", "expression"),
+    ("$$\\pi/2$$", "\\pi/2", "expression"), ("(B)", "(B)", "choice"), ("C", "C", "choice"),
+    ("\\{1, 2, 3\\}", "\\{1, 2, 3\\}", "set"), ("1, 2, 5", "1, 2, 5", "set"), ("[0, 1)", "[0, 1)", "set"),
+    ("No solution exists", "No solution exists", "free_text"), ("Yes", "Yes", "free_text"),
+])
+def test_expected_answer_clean_and_kind(raw, clean, kind):
+    from nemotron_prep.extract import describe_answer
+    d = describe_answer(raw)
+    assert (d["expected_answer_clean"], d["expected_answer_kind"]) == (clean, kind)
+
+
+def test_rl_math_keeps_raw_answer_and_adds_clean():
+    cfg = rl_cfg("math_answer")
+    row = {"question": "Solve x^2 = 4 for positive x, please.", "expected_answer": "$2$\r\n"}
+    vm = extract_rl(row, src(cfg), cfg["extraction"], None, None)["verifier_metadata"]
+    assert vm["expected_answer"] == "$2$\r\n"
+    assert vm["expected_answer_clean"] == "2" and vm["expected_answer_kind"] == "numeric"

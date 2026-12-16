@@ -17,18 +17,18 @@ def _digest(s: str) -> bytes:
 
 
 class Deduper:
-    def __init__(self, backend: str, path: Path):
+    def __init__(self, backend: str, path: Path, fresh: bool = True):
         self.backend = backend
         self._ops = 0
         if backend == "sqlite":
             path.parent.mkdir(parents=True, exist_ok=True)
-            if path.exists():
-                os.remove(path)          # fresh state per run -> reproducible
+            if fresh and path.exists():
+                os.remove(path)          # fresh state per run -> reproducible; kept on `run --resume`
             self.con = sqlite3.connect(str(path))
             self.con.execute("PRAGMA journal_mode=OFF")
             self.con.execute("PRAGMA synchronous=OFF")
-            self.con.execute("CREATE TABLE seen(ns TEXT, k BLOB, aux TEXT, PRIMARY KEY(ns,k)) WITHOUT ROWID")
-            self.con.execute("CREATE TABLE counts(ns TEXT, k BLOB, n INTEGER, PRIMARY KEY(ns,k)) WITHOUT ROWID")
+            self.con.execute("CREATE TABLE IF NOT EXISTS seen(ns TEXT, k BLOB, aux TEXT, PRIMARY KEY(ns,k)) WITHOUT ROWID")
+            self.con.execute("CREATE TABLE IF NOT EXISTS counts(ns TEXT, k BLOB, n INTEGER, PRIMARY KEY(ns,k)) WITHOUT ROWID")
         elif backend == "memory":
             self._seen: Dict[Tuple[str, bytes], Optional[str]] = {}
             self._counts: Dict[Tuple[str, bytes], int] = {}
@@ -64,6 +64,10 @@ class Deduper:
             return self._counts[(ns, k)]
         self.con.execute("INSERT INTO counts VALUES(?,?,1) ON CONFLICT(ns,k) DO UPDATE SET n=n+1", (ns, k))
         return self.con.execute("SELECT n FROM counts WHERE ns=? AND k=?", (ns, k)).fetchone()[0]
+
+    def commit(self) -> None:
+        if self.backend == "sqlite":
+            self.con.commit()
 
     def close(self) -> None:
         if self.backend == "sqlite":

@@ -1,0 +1,5 @@
+# Base model, no adapter (zero-shot chat template; lm-eval also run few-shot without template).
+extends: _expert.yaml
+arm: B0
+stage: eval
+adapter: none

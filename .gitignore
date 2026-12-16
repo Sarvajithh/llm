@@ -4,15 +4,6 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
-data/raw/**
-data/processed/**
-data/eval/**
-!data/**/.gitkeep
-!scripts/.gitkeep
-!models/.gitkeep
-!checkpoints/.gitkeep
-!outputs/.gitkeep
-!logs/.gitkeep
 models/**
 checkpoints/**
 outputs/**
@@ -25,3 +16,7 @@ logs/**
 
 rl_data/out_full
 rl_data/out
+rl_data/out_naive
+rl_data/data/
+runs/
+wandb/

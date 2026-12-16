@@ -1,6 +1,7 @@
-# Default configuration. Field mappings marked [VERIFY] were NOT confirmed against the live schema
-# when this file was written: run `python -m nemotron_prep.cli inspect -c configs/default.yaml`
-# and edit `fields:` to match before a full run. Candidate lists are tried in order.
+# Source extraction for the two experts (Math, Code) of POST_TRAINING_PLAN.md.
+# `run` turns each source into cleaned stage records (dpo_pending/ = SFT responses, grpo/ = RL prompts with
+# verifiers); `build -c configs/experts.yaml` then splits, decontaminates, filters by tokens and samples them.
+# Mappings marked [VERIFY] were not confirmed against the live schema: run `inspect` first.
 
 run:
   output_dir: out
@@ -17,76 +18,215 @@ extraction:
   prompt_format: text           # text | messages
   reasoning: keep               # keep | strip
   keep_system_prompt: false
-  resolve_hf_placeholders: false   # experimental; see README "RL-Math-v2 placeholders"
+  tool_trajectories: reject     # reject | final_answer_only (per-source `tool_trajectories:` overrides)
+  tool_trajectory_require_code_block: true
+  resolve_hf_placeholders: true    # RL-Math-v2 DAPO/Skywork rows; see README "RL-Math-v2 placeholders"
 
 sources:
-  # ------------------------------------------------------------------ SFT / response sources
+  # ================================================================== MATH expert
   - name: sft_math_v4
     hf_id: nvidia/Nemotron-SFT-Math-v4
     role: sft
     domain_hint: mathematics
+    thinking: true                # verified reasoning traces (distillation)
     load_mode: per_file           # dataset viewer reports a column CastError across files
-    # file_globs: ["data/*.jsonl"]   # [VERIFY] narrow once the repo layout is known
     fields:
-      # Nemotron-Math-v3 (same family) documents problem / expected_answer / data_source. [VERIFY for v4]
       meta: [data_source, problem_source, problem_type, expected_answer, reasoning_mode, generator, model]
     license_notes: >
       Derived from Nemotron-Math-v2 problems (AoPS, Math StackExchange/MathOverflow). Parts of the
       Math-v2 family carry CC BY-SA terms; resolved license is taken from the dataset card at runtime.
 
-  - name: sft_competitive_programming_v2
-    hf_id: nvidia/Nemotron-SFT-Competitive-Programming-v2
-    role: sft
-    domain_hint: competitive_programming
-    load_mode: per_file           # [VERIFY] switch to auto if schemas are homogeneous
-
-  - name: sft_cuda_v1
-    hf_id: nvidia/Nemotron-SFT-CUDA-v1
-    role: sft
-    domain_hint: cuda_programming # SFT only. Never emitted to grpo/ (no verifier).
-    load_mode: auto
-
-  - name: sft_opencode_v1
-    hf_id: nvidia/Nemotron-SFT-OpenCode-v1
-    role: sft
-    domain_hint: general_coding
-    load_mode: auto
-    # Agentic/tool trajectories are rejected as `tool_use_trajectory` unless
-    # extraction.allow_tool_trajectories is true.
-
-  # ------------------------------------------------------------------ preference / reward-model data
-  - name: genrm_v1
-    hf_id: nvidia/Nemotron-RLHF-GenRM-v1
-    role: preference
-    domain_hint: auto             # mixed chat data; keyword-classified, out-of-scope rows dropped (counted)
-    load_mode: auto
-    # [VERIFY] The card describes this as data for GENERATIVE reward models, i.e. likely judge prompts.
-    # Pairs are extracted only if explicit chosen/rejected, a pairwise label, or scored candidates exist.
-    # Check the HelpSteer3-style sign convention before trusting `overall_preference`:
-    preference:
-      numeric_negative_prefers_first: true
-      min_strength: 1
-
-  # ------------------------------------------------------------------ RL / verifier data
   - name: rl_math_v2
     hf_id: nvidia/Nemotron-RL-Math-v2
     role: rl
     verifier_type: math_answer
     domain_hint: mathematics
+    thinking: true
     load_mode: auto
-    # Rows seen in the viewer: responses_create_params.input[].content is "" for DAPO/Skywork-derived
-    # rows, with a placeholder dict {mode, dataset, split, row, prefix, suffix}. [VERIFY column name]
+    # DAPO/Skywork-derived rows have question == expected_answer == "" and an empty user turn, plus
+    # `_hf_question_placeholder` = {mode exact: prefix/suffix | mode canonical: lead/trail, dataset, split, row}
+    # (verified against revision bef4ee9a; resolution mirrors the dataset's fill_placeholders.py).
     fields:
-      placeholder: [_hf_placeholder, hf_placeholder, placeholder]
-    license_notes: Placeholder rows reference external datasets (e.g. DAPO-Math-17k, Skywork-OR1-RL-Data) with their own licenses.
+      placeholder: [_hf_question_placeholder, _hf_placeholder, hf_placeholder, placeholder]
+    # DAPO-Math-17k prompts carry their own "Answer: $Answer" instructions; removed as fill_placeholders.py does.
+    placeholder_strip_patterns:
+      - '^Solve the following math problem step by step\. The last line of your response should be of the form Answer: \$Answer \(without quotes\) where \$Answer is the answer to the problem\.\s*'
+      - '\s*Remember to put your answer on its own line after "Answer:"\.\s*$'
+    license_notes: >
+      Placeholder rows reference external datasets with their own licenses: BytedTsinghua-SIA/DAPO-Math-17k
+      (apache-2.0 per its card) and Skywork/Skywork-OR1-RL-Data (no license on its card: treat as unknown).
+      Resolved licenses are listed under "External placeholder datasets" in report.md.
+
+  # ================================================================== CODE expert
+  # ---- phase A: general coding (mostly non-thinking answers)
+  - name: sft_code_opencodeinstruct
+    hf_id: nvidia/OpenCodeInstruct
+    role: sft
+    domain_hint: general_coding
+    allow_cuda_override: false
+    thinking: false
+    load_mode: per_file           # 50 parquet shards, 6.9 GB
+    # Verified (rev 8f3ba5ba): input, output (fenced code + explanation), unit_tests (JSON list of asserts),
+    # tests_execution_status, average_test_score ("0.9" as a string), llm_judgement, domain, generation_algorithm.
+    fields:
+      prompt: [input]
+      response: [output]
+      meta: [domain, generation_algorithm, average_test_score]
+    row_filters:
+      - {field: average_test_score, op: gte, value: 1.0}   # keep only answers that passed all their tests
+    license_notes: CC-BY-4.0 per the dataset card.
+
+  - name: sft_code_kodcode
+    hf_id: KodCode/KodCode-V1
+    role: sft
+    domain_hint: general_coding
+    allow_cuda_override: false
+    thinking: false
+    load_mode: per_file
+    file_globs: ["data/train-*"]  # the `use_with_caution` split is excluded
+    # Verified (rev 97d81f06): question, solution (bare Python), test (pytest module), gpt_difficulty,
+    # gpt_pass_percentage, subset, style, benchmark_similarity, filter_reason.
+    fields:
+      id: [question_id]
+      prompt: [question]
+      response: [solution]
+      meta: [subset, style, gpt_difficulty, gpt_pass_percentage, benchmark_similarity]
+    response_code_fence: python
+    drop_fields: [trials]         # 10 GPT-4o attempts per row; not needed
+    row_filters:
+      - {field: filter_reason, op: empty}
+    license_notes: >
+      CC-BY-NC-4.0 (NON-COMMERCIAL) per the dataset card: fine for research; a model trained on it must not
+      be used commercially. Set run.block_license_flags: [non_commercial] to exclude it.
+
+  - name: rl_code_kodcode
+    hf_id: KodCode/KodCode-V1
+    role: rl
+    verifier_type: unit_tests     # pytest module importing `solution`
+    domain_hint: general_coding
+    allow_cuda_override: false
+    thinking: false
+    load_mode: per_file
+    file_globs: ["data/train-*"]
+    fields:
+      id: [question_id]
+      question: [question]
+      tests: [test]
+      meta: [subset, style, gpt_difficulty, gpt_pass_percentage, benchmark_similarity]
+      verifier_named:
+        entry_point: [test_info]
+    drop_fields: [trials, solution, chosen_trial, gpt_pass_sequence]
+    row_filters:
+      - {field: filter_reason, op: empty}
+    license_notes: CC-BY-NC-4.0 (NON-COMMERCIAL); see sft_code_kodcode.
+
+  - name: sft_code_exercism
+    hf_id: nvidia/Nemotron-SFT-Competitive-Programming-v2
+    role: sft
+    domain_hint: general_coding
+    allow_cuda_override: false
+    thinking: false
+    load_mode: per_file
+    file_globs: ["data/exercism.jsonl"]
+    # Aider-style edit sessions: the SEARCH/REPLACE answer format is defined in the system prompt, so it is kept.
+    extraction:
+      keep_system_prompt: true
+      prompt_format: messages     # keep the system role for training
+
+  - name: sft_code_text_to_sql
+    hf_id: nvidia/Nemotron-SFT-Competitive-Programming-v2
+    enabled: false                # optional (plan: text_to_sql only if Code needs more data)
+    role: sft
+    domain_hint: general_coding
+    thinking: true
+    load_mode: per_file
+    file_globs: ["data/text_to_sql.jsonl"]
+    extraction:
+      keep_system_prompt: true
+      prompt_format: messages     # keep the system role for training
+
+  # ---- phase B: competitive programming (thinking)
+  - name: sft_competitive_programming_v2
+    hf_id: nvidia/Nemotron-SFT-Competitive-Programming-v2
+    role: sft
+    domain_hint: competitive_programming
+    thinking: true
+    load_mode: per_file
+    exclude_globs: ["data/exercism.jsonl", "data/text_to_sql.jsonl"]
+    # Verified: messages with reasoning_content of ~160K-390K chars on sampled rows; several responses per
+    # question_id. Only the shortest verified traces under the build token cap survive (expect few).
+    fields:
+      id: [uuid]
+      meta: [question_id, dataset, source, difficulty]
+    filters:
+      max_response_chars: 2000000 # length is decided in tokens by `build`, not here
 
   - name: rl_coding_competitive
     hf_id: nvidia/Nemotron-RL-coding-competitive_coding
     role: rl
     verifier_type: unit_tests
     domain_hint: competitive_programming
+    thinking: true
     load_mode: auto
-    # [VERIFY] unit-test location; configured candidates then a key-name heuristic are tried.
     fields:
       tests: [verifier_metadata.unit_tests, unit_tests, verifier_metadata.tests, tests, test_cases,
               verifier_metadata.test_cases, verifier_metadata.input_output, input_output]
+
+  - name: rl_code_deepcoder
+    hf_id: agentica-org/DeepCoder-Preview-Dataset
+    role: rl
+    verifier_type: unit_tests
+    domain_hint: competitive_programming
+    thinking: true
+    load_mode: per_file
+    # TACO-verified (7.4K) + PrimeIntellect SYNTHETIC-1 (16K), every problem >= 5 tests (verified rev 177913a7).
+    # lcbv5 (LiveCodeBench) and codeforces (CodeElo) are EXCLUDED: they overlap our evaluation benchmarks.
+    # BAAI/TACO itself is not added separately: its verified subset is the `taco` config here.
+    file_globs: ["taco/train-*", "primeintellect/train-*"]
+    fields:
+      question: [problem]
+      tests: [tests]
+    drop_fields: [solutions]
+    license_notes: MIT per the dataset card (TACO is Apache-2.0; PrimeIntellect SYNTHETIC-1 per its own card).
+
+  # ================================================================== not used in v1 (kept for reference)
+  - name: sft_opencode_v1
+    hf_id: nvidia/Nemotron-SFT-OpenCode-v1
+    enabled: false                # agentic: final answers cite tool output the model never sees
+    role: sft
+    domain_hint: general_coding
+    load_mode: auto
+    tool_trajectories: final_answer_only
+
+  - name: genrm_v1
+    hf_id: nvidia/Nemotron-RLHF-GenRM-v1
+    enabled: false                # 0 usable pairs (judge prompts); DPO pairs are generated on-policy instead
+    role: preference
+    domain_hint: auto
+    load_mode: auto
+    preference:
+      numeric_negative_prefers_first: true
+      min_strength: 1
+
+  - name: rl_agentic_swe_pivot_v1
+    hf_id: nvidia/Nemotron-RL-Agentic-SWE-Pivot-v1
+    enabled: false                # 10-40K-token prompts do not fit 8 GB / Qwen3-1.7B context; truncation breaks the target
+    role: rl
+    verifier_type: tool_call_match
+    domain_hint: general_coding
+    subdomain_hint: swe_agent
+    allow_cuda_override: false
+    load_mode: per_file
+    file_globs: ["train.jsonl"]
+    fields:
+      id: [uuid, id]
+      meta: [trajectory_id, info, metadata, pass_rate, pass_rate_total, pass_rate_passed]
+      verifier_named:
+        reference_message: [ref_message]
+        reference_patch: [ref_patch]
+        pass_rate: [pass_rate]
+    filters:
+      max_prompt_chars: 600000
+    license_notes: CC-BY-4.0; derived from SWE-Gym and R2E-Gym.
+
+  # nvidia/Nemotron-SFT-CUDA-v1 is not configured: kernels exist only inside tool calls (README).
