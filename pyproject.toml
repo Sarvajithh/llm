@@ -40,7 +40,7 @@ include = ["src*"]
 [tool.uv]
 # torch / vllm / unsloth must agree on CUDA builds: resolve once on the WSL2 machine with `uv lock`
 # and commit uv.lock; every run then uses exactly those versions.
-environments = ["sys_platform == 'linux'"]   # WSL2 Ubuntu; vLLM has no Windows wheels
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]   # WSL2 Ubuntu on x86_64; vLLM has no Windows wheels
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]          # rl_data has its own suite: cd rl_data && pytest
