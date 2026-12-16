@@ -22,3 +22,6 @@ logs/**
 *.bin
 *.pt
 *.pth
+
+rl_data/out_full
+rl_data/out

@@ -1,0 +1,92 @@
+# Default configuration. Field mappings marked [VERIFY] were NOT confirmed against the live schema
+# when this file was written: run `python -m nemotron_prep.cli inspect -c configs/default.yaml`
+# and edit `fields:` to match before a full run. Candidate lists are tried in order.
+
+run:
+  output_dir: out
+  format: jsonl                 # jsonl | parquet
+  compress: false
+  shard_size: 50000
+  dedup_backend: sqlite         # sqlite scales to tens of millions of keys; memory for small runs
+  sample_per_source: null       # or use `run --sample 200`
+  emit_dpo_pending: true        # SFT responses -> dpo_pending/ (explicitly NOT DPO pairs)
+  block_license_flags: []       # e.g. [non_commercial]; blocked rows are counted in the report
+  max_responses_per_prompt_pending: 8
+
+extraction:
+  prompt_format: text           # text | messages
+  reasoning: keep               # keep | strip
+  keep_system_prompt: false
+  resolve_hf_placeholders: false   # experimental; see README "RL-Math-v2 placeholders"
+
+sources:
+  # ------------------------------------------------------------------ SFT / response sources
+  - name: sft_math_v4
+    hf_id: nvidia/Nemotron-SFT-Math-v4
+    role: sft
+    domain_hint: mathematics
+    load_mode: per_file           # dataset viewer reports a column CastError across files
+    # file_globs: ["data/*.jsonl"]   # [VERIFY] narrow once the repo layout is known
+    fields:
+      # Nemotron-Math-v3 (same family) documents problem / expected_answer / data_source. [VERIFY for v4]
+      meta: [data_source, problem_source, problem_type, expected_answer, reasoning_mode, generator, model]
+    license_notes: >
+      Derived from Nemotron-Math-v2 problems (AoPS, Math StackExchange/MathOverflow). Parts of the
+      Math-v2 family carry CC BY-SA terms; resolved license is taken from the dataset card at runtime.
+
+  - name: sft_competitive_programming_v2
+    hf_id: nvidia/Nemotron-SFT-Competitive-Programming-v2
+    role: sft
+    domain_hint: competitive_programming
+    load_mode: per_file           # [VERIFY] switch to auto if schemas are homogeneous
+
+  - name: sft_cuda_v1
+    hf_id: nvidia/Nemotron-SFT-CUDA-v1
+    role: sft
+    domain_hint: cuda_programming # SFT only. Never emitted to grpo/ (no verifier).
+    load_mode: auto
+
+  - name: sft_opencode_v1
+    hf_id: nvidia/Nemotron-SFT-OpenCode-v1
+    role: sft
+    domain_hint: general_coding
+    load_mode: auto
+    # Agentic/tool trajectories are rejected as `tool_use_trajectory` unless
+    # extraction.allow_tool_trajectories is true.
+
+  # ------------------------------------------------------------------ preference / reward-model data
+  - name: genrm_v1
+    hf_id: nvidia/Nemotron-RLHF-GenRM-v1
+    role: preference
+    domain_hint: auto             # mixed chat data; keyword-classified, out-of-scope rows dropped (counted)
+    load_mode: auto
+    # [VERIFY] The card describes this as data for GENERATIVE reward models, i.e. likely judge prompts.
+    # Pairs are extracted only if explicit chosen/rejected, a pairwise label, or scored candidates exist.
+    # Check the HelpSteer3-style sign convention before trusting `overall_preference`:
+    preference:
+      numeric_negative_prefers_first: true
+      min_strength: 1
+
+  # ------------------------------------------------------------------ RL / verifier data
+  - name: rl_math_v2
+    hf_id: nvidia/Nemotron-RL-Math-v2
+    role: rl
+    verifier_type: math_answer
+    domain_hint: mathematics
+    load_mode: auto
+    # Rows seen in the viewer: responses_create_params.input[].content is "" for DAPO/Skywork-derived
+    # rows, with a placeholder dict {mode, dataset, split, row, prefix, suffix}. [VERIFY column name]
+    fields:
+      placeholder: [_hf_placeholder, hf_placeholder, placeholder]
+    license_notes: Placeholder rows reference external datasets (e.g. DAPO-Math-17k, Skywork-OR1-RL-Data) with their own licenses.
+
+  - name: rl_coding_competitive
+    hf_id: nvidia/Nemotron-RL-coding-competitive_coding
+    role: rl
+    verifier_type: unit_tests
+    domain_hint: competitive_programming
+    load_mode: auto
+    # [VERIFY] unit-test location; configured candidates then a key-name heuristic are tried.
+    fields:
+      tests: [verifier_metadata.unit_tests, unit_tests, verifier_metadata.tests, tests, test_cases,
+              verifier_metadata.test_cases, verifier_metadata.input_output, input_output]

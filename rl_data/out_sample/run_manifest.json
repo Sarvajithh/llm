@@ -1,0 +1,1081 @@
+{
+  "phase": "finished",
+  "time_utc": "2026-12-15T18:47:30.182006+00:00",
+  "config_hash": "60109f95474ef9ec",
+  "versions": {
+    "datasets": "5.2.0",
+    "huggingface_hub": "2.7.0",
+    "pyarrow": "26.0.1",
+    "pyyaml": "6.0.5"
+  },
+  "sources": {
+    "sft_math_v4": {
+      "repo": "nvidia/Nemotron-SFT-Math-v4",
+      "revision": "6ff59db36a066c3382c1febb8d0b4a87d14320c6",
+      "license": "cc-by-4.0+cc-by-sa-4.0",
+      "license_source": "dataset_card",
+      "license_name": null,
+      "license_link": null,
+      "gated": false,
+      "n_files": 14,
+      "license_flags": [
+        "share_alike"
+      ]
+    },
+    "sft_competitive_programming_v2": {
+      "repo": "nvidia/Nemotron-SFT-Competitive-Programming-v2",
+      "revision": "ac78e380564369023cecdbdee77d54bdeb561f70",
+      "license": "cc-by-4.0+odc-by+mit",
+      "license_source": "dataset_card",
+      "license_name": null,
+      "license_link": null,
+      "gated": false,
+      "n_files": 8,
+      "license_flags": []
+    },
+    "sft_cuda_v1": {
+      "repo": "nvidia/Nemotron-SFT-CUDA-v1",
+      "revision": "2cd2ec4a3c435e67f21ece37553015c4164cb206",
+      "license": "cc-by-4.0",
+      "license_source": "dataset_card",
+      "license_name": null,
+      "license_link": null,
+      "gated": false,
+      "n_files": 0,
+      "license_flags": []
+    },
+    "sft_opencode_v1": {
+      "repo": "nvidia/Nemotron-SFT-OpenCode-v1",
+      "revision": "556d5237acff203f3e1a0be49428634c3606cda2",
+      "license": "cc-by-4.0",
+      "license_source": "dataset_card",
+      "license_name": null,
+      "license_link": null,
+      "gated": false,
+      "n_files": 0,
+      "license_flags": []
+    },
+    "genrm_v1": {
+      "repo": "nvidia/Nemotron-RLHF-GenRM-v1",
+      "revision": "9c06d8c31f1d44be3b7e4c0c23ebf08be750647c",
+      "license": "odc-by",
+      "license_source": "dataset_card",
+      "license_name": null,
+      "license_link": null,
+      "gated": false,
+      "n_files": 0,
+      "license_flags": []
+    },
+    "rl_math_v2": {
+      "repo": "nvidia/Nemotron-RL-Math-v2",
+      "revision": "bef4ee9a513461127229e951ba110c10eb318a0f",
+      "license": "cc-by-4.0",
+      "license_source": "dataset_card",
+      "license_name": null,
+      "license_link": null,
+      "gated": false,
+      "n_files": 0,
+      "license_flags": []
+    },
+    "rl_coding_competitive": {
+      "repo": "nvidia/Nemotron-RL-coding-competitive_coding",
+      "revision": "97c48c488654acfc973846f5db411cb36081ca7b",
+      "license": "cc-by-sa-4.0",
+      "license_source": "dataset_card",
+      "license_name": null,
+      "license_link": null,
+      "gated": false,
+      "n_files": 0,
+      "license_flags": [
+        "share_alike"
+      ]
+    }
+  },
+  "config": {
+    "run": {
+      "output_dir": "out_sample",
+      "format": "jsonl",
+      "compress": false,
+      "shard_size": 50000,
+      "streaming": true,
+      "sample_per_source": 200,
+      "sample_max_files": 4,
+      "dedup_backend": "sqlite",
+      "hf_token_env": "HF_TOKEN",
+      "emit_dpo_pending": true,
+      "block_license_flags": [],
+      "rejection_samples_per_reason": 25,
+      "quarantine_max_per_reason": 100000,
+      "max_responses_per_prompt_pending": 8,
+      "max_pairs_per_prompt": null,
+      "progress_every": 10000
+    },
+    "extraction": {
+      "prompt_format": "text",
+      "keep_system_prompt": false,
+      "max_context_turns": 2,
+      "referential_max_chars": 200,
+      "min_standalone_chars": 25,
+      "reasoning": "keep",
+      "allow_tool_trajectories": false,
+      "resolve_hf_placeholders": false
+    },
+    "filters": {
+      "min_prompt_chars": 10,
+      "max_prompt_chars": 32000,
+      "min_response_chars": 20,
+      "max_response_chars": 64000,
+      "max_replacement_char_ratio": 0.01,
+      "reject_unbalanced_code_fence": true,
+      "reject_unclosed_think": true,
+      "reject_prompt_echo": true,
+      "reject_identical_pair": true,
+      "max_pair_length_ratio": null
+    },
+    "preference": {
+      "strategies": [
+        "explicit",
+        "pairwise",
+        "ranked"
+      ],
+      "numeric_encoding": "signed",
+      "numeric_negative_prefers_first": true,
+      "string_first_labels": [
+        "a",
+        "response1",
+        "response_1",
+        "first",
+        "response a"
+      ],
+      "string_second_labels": [
+        "b",
+        "response2",
+        "response_2",
+        "second",
+        "response b"
+      ],
+      "tie_labels": [
+        "tie",
+        "equal",
+        "same",
+        "0"
+      ],
+      "min_strength": 1,
+      "min_score_margin": 1.0,
+      "judge_markers": [
+        "\\[The Start of (?:Assistant )?[AB]",
+        "\\[The Start of Response\\s*\\d",
+        "(?i)you are (?:an? )?(?:impartial|expert|helpful) (?:judge|evaluator|grader)",
+        "(?i)evaluate the (?:two )?responses",
+        "(?i)rank(?:ing)? the (?:two )?responses",
+        "(?i)which response is better",
+        "(?i)helpfulness score"
+      ]
+    },
+    "sources": [
+      {
+        "name": "sft_math_v4",
+        "hf_id": "nvidia/Nemotron-SFT-Math-v4",
+        "role": "sft",
+        "domain_hint": "mathematics",
+        "verifier_type": null,
+        "load_mode": "per_file",
+        "configs": null,
+        "splits": null,
+        "file_globs": null,
+        "exclude_globs": null,
+        "revision": null,
+        "license_override": null,
+        "license_notes": "Derived from Nemotron-Math-v2 problems (AoPS, Math StackExchange/MathOverflow). Parts of the Math-v2 family carry CC BY-SA terms; resolved license is taken from the dataset card at runtime.\n",
+        "allow_cuda_override": true,
+        "quarantine_reasons": [
+          "unresolved_hf_placeholder",
+          "genrm_unrecognized_structure"
+        ],
+        "fields": {
+          "id": [
+            "id",
+            "uuid",
+            "problem_id",
+            "question_id",
+            "unique_id",
+            "task_id",
+            "sample_id"
+          ],
+          "messages": [
+            "messages",
+            "conversations",
+            "conversation"
+          ],
+          "prompt": [
+            "prompt",
+            "problem",
+            "question",
+            "instruction",
+            "query"
+          ],
+          "response": [
+            "response",
+            "output",
+            "generated_solution",
+            "solution",
+            "completion"
+          ],
+          "reasoning": [
+            "reasoning_content",
+            "reasoning",
+            "thinking"
+          ],
+          "meta": [
+            "data_source",
+            "problem_source",
+            "problem_type",
+            "expected_answer",
+            "reasoning_mode",
+            "generator",
+            "model"
+          ],
+          "license": [
+            "license"
+          ]
+        },
+        "preference": {
+          "strategies": [
+            "explicit",
+            "pairwise",
+            "ranked"
+          ],
+          "numeric_encoding": "signed",
+          "numeric_negative_prefers_first": true,
+          "string_first_labels": [
+            "a",
+            "response1",
+            "response_1",
+            "first",
+            "response a"
+          ],
+          "string_second_labels": [
+            "b",
+            "response2",
+            "response_2",
+            "second",
+            "response b"
+          ],
+          "tie_labels": [
+            "tie",
+            "equal",
+            "same",
+            "0"
+          ],
+          "min_strength": 1,
+          "min_score_margin": 1.0,
+          "judge_markers": [
+            "\\[The Start of (?:Assistant )?[AB]",
+            "\\[The Start of Response\\s*\\d",
+            "(?i)you are (?:an? )?(?:impartial|expert|helpful) (?:judge|evaluator|grader)",
+            "(?i)evaluate the (?:two )?responses",
+            "(?i)rank(?:ing)? the (?:two )?responses",
+            "(?i)which response is better",
+            "(?i)helpfulness score"
+          ]
+        }
+      },
+      {
+        "name": "sft_competitive_programming_v2",
+        "hf_id": "nvidia/Nemotron-SFT-Competitive-Programming-v2",
+        "role": "sft",
+        "domain_hint": "competitive_programming",
+        "verifier_type": null,
+        "load_mode": "per_file",
+        "configs": null,
+        "splits": null,
+        "file_globs": null,
+        "exclude_globs": null,
+        "revision": null,
+        "license_override": null,
+        "license_notes": null,
+        "allow_cuda_override": true,
+        "quarantine_reasons": [
+          "unresolved_hf_placeholder",
+          "genrm_unrecognized_structure"
+        ],
+        "fields": {
+          "id": [
+            "id",
+            "uuid",
+            "problem_id",
+            "question_id",
+            "unique_id",
+            "task_id",
+            "sample_id"
+          ],
+          "messages": [
+            "messages",
+            "conversations",
+            "conversation"
+          ],
+          "prompt": [
+            "prompt",
+            "problem",
+            "question",
+            "instruction",
+            "query"
+          ],
+          "response": [
+            "response",
+            "output",
+            "generated_solution",
+            "solution",
+            "completion"
+          ],
+          "reasoning": [
+            "reasoning_content",
+            "reasoning",
+            "thinking"
+          ],
+          "meta": [
+            "data_source",
+            "problem_source",
+            "problem_type",
+            "category",
+            "subcategory",
+            "tags",
+            "difficulty",
+            "platform",
+            "language",
+            "generator",
+            "reasoning_mode",
+            "topic",
+            "contest",
+            "expected_answer",
+            "pass_rate",
+            "model",
+            "source_dataset"
+          ],
+          "license": [
+            "license"
+          ]
+        },
+        "preference": {
+          "strategies": [
+            "explicit",
+            "pairwise",
+            "ranked"
+          ],
+          "numeric_encoding": "signed",
+          "numeric_negative_prefers_first": true,
+          "string_first_labels": [
+            "a",
+            "response1",
+            "response_1",
+            "first",
+            "response a"
+          ],
+          "string_second_labels": [
+            "b",
+            "response2",
+            "response_2",
+            "second",
+            "response b"
+          ],
+          "tie_labels": [
+            "tie",
+            "equal",
+            "same",
+            "0"
+          ],
+          "min_strength": 1,
+          "min_score_margin": 1.0,
+          "judge_markers": [
+            "\\[The Start of (?:Assistant )?[AB]",
+            "\\[The Start of Response\\s*\\d",
+            "(?i)you are (?:an? )?(?:impartial|expert|helpful) (?:judge|evaluator|grader)",
+            "(?i)evaluate the (?:two )?responses",
+            "(?i)rank(?:ing)? the (?:two )?responses",
+            "(?i)which response is better",
+            "(?i)helpfulness score"
+          ]
+        }
+      },
+      {
+        "name": "sft_cuda_v1",
+        "hf_id": "nvidia/Nemotron-SFT-CUDA-v1",
+        "role": "sft",
+        "domain_hint": "cuda_programming",
+        "verifier_type": null,
+        "load_mode": "auto",
+        "configs": null,
+        "splits": null,
+        "file_globs": null,
+        "exclude_globs": null,
+        "revision": null,
+        "license_override": null,
+        "license_notes": null,
+        "allow_cuda_override": true,
+        "quarantine_reasons": [
+          "unresolved_hf_placeholder",
+          "genrm_unrecognized_structure"
+        ],
+        "fields": {
+          "id": [
+            "id",
+            "uuid",
+            "problem_id",
+            "question_id",
+            "unique_id",
+            "task_id",
+            "sample_id"
+          ],
+          "messages": [
+            "messages",
+            "conversations",
+            "conversation"
+          ],
+          "prompt": [
+            "prompt",
+            "problem",
+            "question",
+            "instruction",
+            "query"
+          ],
+          "response": [
+            "response",
+            "output",
+            "generated_solution",
+            "solution",
+            "completion"
+          ],
+          "reasoning": [
+            "reasoning_content",
+            "reasoning",
+            "thinking"
+          ],
+          "meta": [
+            "data_source",
+            "problem_source",
+            "problem_type",
+            "category",
+            "subcategory",
+            "tags",
+            "difficulty",
+            "platform",
+            "language",
+            "generator",
+            "reasoning_mode",
+            "topic",
+            "contest",
+            "expected_answer",
+            "pass_rate",
+            "model",
+            "source_dataset"
+          ],
+          "license": [
+            "license"
+          ]
+        },
+        "preference": {
+          "strategies": [
+            "explicit",
+            "pairwise",
+            "ranked"
+          ],
+          "numeric_encoding": "signed",
+          "numeric_negative_prefers_first": true,
+          "string_first_labels": [
+            "a",
+            "response1",
+            "response_1",
+            "first",
+            "response a"
+          ],
+          "string_second_labels": [
+            "b",
+            "response2",
+            "response_2",
+            "second",
+            "response b"
+          ],
+          "tie_labels": [
+            "tie",
+            "equal",
+            "same",
+            "0"
+          ],
+          "min_strength": 1,
+          "min_score_margin": 1.0,
+          "judge_markers": [
+            "\\[The Start of (?:Assistant )?[AB]",
+            "\\[The Start of Response\\s*\\d",
+            "(?i)you are (?:an? )?(?:impartial|expert|helpful) (?:judge|evaluator|grader)",
+            "(?i)evaluate the (?:two )?responses",
+            "(?i)rank(?:ing)? the (?:two )?responses",
+            "(?i)which response is better",
+            "(?i)helpfulness score"
+          ]
+        }
+      },
+      {
+        "name": "sft_opencode_v1",
+        "hf_id": "nvidia/Nemotron-SFT-OpenCode-v1",
+        "role": "sft",
+        "domain_hint": "general_coding",
+        "verifier_type": null,
+        "load_mode": "auto",
+        "configs": null,
+        "splits": null,
+        "file_globs": null,
+        "exclude_globs": null,
+        "revision": null,
+        "license_override": null,
+        "license_notes": null,
+        "allow_cuda_override": true,
+        "quarantine_reasons": [
+          "unresolved_hf_placeholder",
+          "genrm_unrecognized_structure"
+        ],
+        "fields": {
+          "id": [
+            "id",
+            "uuid",
+            "problem_id",
+            "question_id",
+            "unique_id",
+            "task_id",
+            "sample_id"
+          ],
+          "messages": [
+            "messages",
+            "conversations",
+            "conversation"
+          ],
+          "prompt": [
+            "prompt",
+            "problem",
+            "question",
+            "instruction",
+            "query"
+          ],
+          "response": [
+            "response",
+            "output",
+            "generated_solution",
+            "solution",
+            "completion"
+          ],
+          "reasoning": [
+            "reasoning_content",
+            "reasoning",
+            "thinking"
+          ],
+          "meta": [
+            "data_source",
+            "problem_source",
+            "problem_type",
+            "category",
+            "subcategory",
+            "tags",
+            "difficulty",
+            "platform",
+            "language",
+            "generator",
+            "reasoning_mode",
+            "topic",
+            "contest",
+            "expected_answer",
+            "pass_rate",
+            "model",
+            "source_dataset"
+          ],
+          "license": [
+            "license"
+          ]
+        },
+        "preference": {
+          "strategies": [
+            "explicit",
+            "pairwise",
+            "ranked"
+          ],
+          "numeric_encoding": "signed",
+          "numeric_negative_prefers_first": true,
+          "string_first_labels": [
+            "a",
+            "response1",
+            "response_1",
+            "first",
+            "response a"
+          ],
+          "string_second_labels": [
+            "b",
+            "response2",
+            "response_2",
+            "second",
+            "response b"
+          ],
+          "tie_labels": [
+            "tie",
+            "equal",
+            "same",
+            "0"
+          ],
+          "min_strength": 1,
+          "min_score_margin": 1.0,
+          "judge_markers": [
+            "\\[The Start of (?:Assistant )?[AB]",
+            "\\[The Start of Response\\s*\\d",
+            "(?i)you are (?:an? )?(?:impartial|expert|helpful) (?:judge|evaluator|grader)",
+            "(?i)evaluate the (?:two )?responses",
+            "(?i)rank(?:ing)? the (?:two )?responses",
+            "(?i)which response is better",
+            "(?i)helpfulness score"
+          ]
+        }
+      },
+      {
+        "name": "genrm_v1",
+        "hf_id": "nvidia/Nemotron-RLHF-GenRM-v1",
+        "role": "preference",
+        "domain_hint": "auto",
+        "verifier_type": null,
+        "load_mode": "auto",
+        "configs": null,
+        "splits": null,
+        "file_globs": null,
+        "exclude_globs": null,
+        "revision": null,
+        "license_override": null,
+        "license_notes": null,
+        "allow_cuda_override": true,
+        "quarantine_reasons": [
+          "unresolved_hf_placeholder",
+          "genrm_unrecognized_structure"
+        ],
+        "fields": {
+          "id": [
+            "id",
+            "uuid",
+            "problem_id",
+            "question_id",
+            "unique_id",
+            "task_id",
+            "sample_id"
+          ],
+          "prompt": [
+            "prompt",
+            "context",
+            "messages",
+            "conversation"
+          ],
+          "chosen": [
+            "chosen",
+            "chosen_response"
+          ],
+          "rejected": [
+            "rejected",
+            "rejected_response"
+          ],
+          "response_pairs": [
+            [
+              "response1",
+              "response2"
+            ],
+            [
+              "response_1",
+              "response_2"
+            ],
+            [
+              "response_a",
+              "response_b"
+            ]
+          ],
+          "preference": [
+            "overall_preference",
+            "preference",
+            "preference_label",
+            "winner",
+            "label"
+          ],
+          "candidates": [
+            "responses",
+            "candidates",
+            "completions"
+          ],
+          "candidate_text_keys": [
+            "response",
+            "text",
+            "content",
+            "completion"
+          ],
+          "score_keys": [
+            "score",
+            "reward",
+            "rating",
+            "overall_score"
+          ],
+          "rank_keys": [
+            "rank",
+            "ranking"
+          ],
+          "meta": [
+            "data_source",
+            "problem_source",
+            "problem_type",
+            "category",
+            "subcategory",
+            "tags",
+            "difficulty",
+            "platform",
+            "language",
+            "generator",
+            "reasoning_mode",
+            "topic",
+            "contest",
+            "expected_answer",
+            "pass_rate",
+            "model",
+            "source_dataset"
+          ],
+          "license": [
+            "license"
+          ]
+        },
+        "preference": {
+          "strategies": [
+            "explicit",
+            "pairwise",
+            "ranked"
+          ],
+          "numeric_encoding": "signed",
+          "numeric_negative_prefers_first": true,
+          "string_first_labels": [
+            "a",
+            "response1",
+            "response_1",
+            "first",
+            "response a"
+          ],
+          "string_second_labels": [
+            "b",
+            "response2",
+            "response_2",
+            "second",
+            "response b"
+          ],
+          "tie_labels": [
+            "tie",
+            "equal",
+            "same",
+            "0"
+          ],
+          "min_strength": 1,
+          "min_score_margin": 1.0,
+          "judge_markers": [
+            "\\[The Start of (?:Assistant )?[AB]",
+            "\\[The Start of Response\\s*\\d",
+            "(?i)you are (?:an? )?(?:impartial|expert|helpful) (?:judge|evaluator|grader)",
+            "(?i)evaluate the (?:two )?responses",
+            "(?i)rank(?:ing)? the (?:two )?responses",
+            "(?i)which response is better",
+            "(?i)helpfulness score"
+          ]
+        }
+      },
+      {
+        "name": "rl_math_v2",
+        "hf_id": "nvidia/Nemotron-RL-Math-v2",
+        "role": "rl",
+        "domain_hint": "mathematics",
+        "verifier_type": "math_answer",
+        "load_mode": "auto",
+        "configs": null,
+        "splits": null,
+        "file_globs": null,
+        "exclude_globs": null,
+        "revision": null,
+        "license_override": null,
+        "license_notes": "Placeholder rows reference external datasets (e.g. DAPO-Math-17k, Skywork-OR1-RL-Data) with their own licenses.",
+        "allow_cuda_override": true,
+        "quarantine_reasons": [
+          "unresolved_hf_placeholder",
+          "genrm_unrecognized_structure"
+        ],
+        "fields": {
+          "id": [
+            "id",
+            "uuid",
+            "problem_id",
+            "question_id",
+            "unique_id",
+            "task_id",
+            "sample_id"
+          ],
+          "prompt_messages": [
+            "responses_create_params.input",
+            "messages"
+          ],
+          "question": [
+            "question",
+            "problem",
+            "prompt"
+          ],
+          "expected_answer": [
+            "expected_answer",
+            "answer",
+            "ground_truth",
+            "reference_answer",
+            "verifier_metadata.expected_answer"
+          ],
+          "tests": [
+            "verifier_metadata.unit_tests",
+            "unit_tests",
+            "verifier_metadata.tests",
+            "tests",
+            "test_cases",
+            "verifier_metadata.test_cases",
+            "verifier_metadata.input_output",
+            "input_output"
+          ],
+          "verifier_named": {
+            "time_limit": [
+              "time_limit",
+              "verifier_metadata.time_limit",
+              "timeout"
+            ],
+            "memory_limit": [
+              "memory_limit",
+              "verifier_metadata.memory_limit"
+            ],
+            "entry_point": [
+              "entry_point",
+              "fn_name",
+              "verifier_metadata.fn_name"
+            ],
+            "checker": [
+              "checker",
+              "grader",
+              "verifier_metadata.checker"
+            ]
+          },
+          "placeholder": [
+            "_hf_placeholder",
+            "hf_placeholder",
+            "placeholder"
+          ],
+          "json_fields": [
+            "verifier_metadata"
+          ],
+          "meta": [
+            "data_source",
+            "problem_source",
+            "problem_type",
+            "category",
+            "subcategory",
+            "tags",
+            "difficulty",
+            "platform",
+            "language",
+            "generator",
+            "reasoning_mode",
+            "topic",
+            "contest",
+            "expected_answer",
+            "pass_rate",
+            "model",
+            "source_dataset"
+          ],
+          "license": [
+            "license"
+          ]
+        },
+        "preference": {
+          "strategies": [
+            "explicit",
+            "pairwise",
+            "ranked"
+          ],
+          "numeric_encoding": "signed",
+          "numeric_negative_prefers_first": true,
+          "string_first_labels": [
+            "a",
+            "response1",
+            "response_1",
+            "first",
+            "response a"
+          ],
+          "string_second_labels": [
+            "b",
+            "response2",
+            "response_2",
+            "second",
+            "response b"
+          ],
+          "tie_labels": [
+            "tie",
+            "equal",
+            "same",
+            "0"
+          ],
+          "min_strength": 1,
+          "min_score_margin": 1.0,
+          "judge_markers": [
+            "\\[The Start of (?:Assistant )?[AB]",
+            "\\[The Start of Response\\s*\\d",
+            "(?i)you are (?:an? )?(?:impartial|expert|helpful) (?:judge|evaluator|grader)",
+            "(?i)evaluate the (?:two )?responses",
+            "(?i)rank(?:ing)? the (?:two )?responses",
+            "(?i)which response is better",
+            "(?i)helpfulness score"
+          ]
+        }
+      },
+      {
+        "name": "rl_coding_competitive",
+        "hf_id": "nvidia/Nemotron-RL-coding-competitive_coding",
+        "role": "rl",
+        "domain_hint": "competitive_programming",
+        "verifier_type": "unit_tests",
+        "load_mode": "auto",
+        "configs": null,
+        "splits": null,
+        "file_globs": null,
+        "exclude_globs": null,
+        "revision": null,
+        "license_override": null,
+        "license_notes": null,
+        "allow_cuda_override": true,
+        "quarantine_reasons": [
+          "unresolved_hf_placeholder",
+          "genrm_unrecognized_structure"
+        ],
+        "fields": {
+          "id": [
+            "id",
+            "uuid",
+            "problem_id",
+            "question_id",
+            "unique_id",
+            "task_id",
+            "sample_id"
+          ],
+          "prompt_messages": [
+            "responses_create_params.input",
+            "messages"
+          ],
+          "question": [
+            "question",
+            "problem",
+            "prompt"
+          ],
+          "expected_answer": [
+            "expected_answer",
+            "answer",
+            "ground_truth",
+            "reference_answer",
+            "verifier_metadata.expected_answer"
+          ],
+          "tests": [
+            "verifier_metadata.unit_tests",
+            "unit_tests",
+            "verifier_metadata.tests",
+            "tests",
+            "test_cases",
+            "verifier_metadata.test_cases",
+            "verifier_metadata.input_output",
+            "input_output"
+          ],
+          "verifier_named": {
+            "time_limit": [
+              "time_limit",
+              "verifier_metadata.time_limit",
+              "timeout"
+            ],
+            "memory_limit": [
+              "memory_limit",
+              "verifier_metadata.memory_limit"
+            ],
+            "entry_point": [
+              "entry_point",
+              "fn_name",
+              "verifier_metadata.fn_name"
+            ],
+            "checker": [
+              "checker",
+              "grader",
+              "verifier_metadata.checker"
+            ]
+          },
+          "placeholder": [
+            "_hf_placeholder",
+            "hf_placeholder"
+          ],
+          "json_fields": [
+            "verifier_metadata"
+          ],
+          "meta": [
+            "data_source",
+            "problem_source",
+            "problem_type",
+            "category",
+            "subcategory",
+            "tags",
+            "difficulty",
+            "platform",
+            "language",
+            "generator",
+            "reasoning_mode",
+            "topic",
+            "contest",
+            "expected_answer",
+            "pass_rate",
+            "model",
+            "source_dataset"
+          ],
+          "license": [
+            "license"
+          ]
+        },
+        "preference": {
+          "strategies": [
+            "explicit",
+            "pairwise",
+            "ranked"
+          ],
+          "numeric_encoding": "signed",
+          "numeric_negative_prefers_first": true,
+          "string_first_labels": [
+            "a",
+            "response1",
+            "response_1",
+            "first",
+            "response a"
+          ],
+          "string_second_labels": [
+            "b",
+            "response2",
+            "response_2",
+            "second",
+            "response b"
+          ],
+          "tie_labels": [
+            "tie",
+            "equal",
+            "same",
+            "0"
+          ],
+          "min_strength": 1,
+          "min_score_margin": 1.0,
+          "judge_markers": [
+            "\\[The Start of (?:Assistant )?[AB]",
+            "\\[The Start of Response\\s*\\d",
+            "(?i)you are (?:an? )?(?:impartial|expert|helpful) (?:judge|evaluator|grader)",
+            "(?i)evaluate the (?:two )?responses",
+            "(?i)rank(?:ing)? the (?:two )?responses",
+            "(?i)which response is better",
+            "(?i)helpfulness score"
+          ]
+        }
+      }
+    ]
+  },
+  "elapsed_s": 740.5
+}

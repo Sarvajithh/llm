@@ -1,0 +1,247 @@
+[sft_math_v4] read 10,000
+[sft_math_v4] read 20,000
+[sft_math_v4] read 30,000
+[sft_math_v4] read 40,000
+[sft_math_v4] read 50,000
+[sft_math_v4] read 60,000
+[sft_math_v4] read 70,000
+[sft_math_v4] read 80,000
+[sft_math_v4] read 90,000
+[sft_math_v4] read 100,000
+[sft_math_v4] read 110,000
+[sft_math_v4] read 120,000
+[sft_math_v4] read 130,000
+[sft_math_v4] read 140,000
+[sft_math_v4] read 150,000
+[sft_math_v4] read 160,000
+[sft_math_v4] read 170,000
+[sft_math_v4] read 180,000
+[sft_math_v4] read 190,000
+[sft_math_v4] read 200,000
+[sft_math_v4] read 210,000
+[sft_math_v4] read 220,000
+[sft_math_v4] read 230,000
+[sft_math_v4] read 240,000
+[sft_math_v4] read 250,000
+[sft_math_v4] read 260,000
+[sft_math_v4] read 270,000
+[sft_math_v4] read 280,000
+[sft_math_v4] read 290,000
+[sft_math_v4] read 300,000
+[sft_math_v4] read 310,000
+[sft_math_v4] read 320,000
+[sft_math_v4] read 330,000
+[sft_math_v4] read 340,000
+[sft_math_v4] read 350,000
+[sft_math_v4] read 360,000
+[sft_math_v4] read 370,000
+[sft_math_v4] read 380,000
+[sft_math_v4] read 390,000
+[sft_math_v4] read 400,000
+[sft_math_v4] read 410,000
+[sft_math_v4] read 420,000
+[sft_math_v4] read 430,000
+[sft_math_v4] read 440,000
+[sft_math_v4] read 450,000
+[sft_math_v4] read 460,000
+[sft_math_v4] read 470,000
+[sft_math_v4] read 480,000
+[sft_math_v4] read 490,000
+[sft_math_v4] read 500,000
+[sft_math_v4] read 510,000
+[sft_math_v4] read 520,000
+[sft_math_v4] read 530,000
+[sft_math_v4] read 540,000
+[sft_competitive_programming_v2] read 10,000
+[sft_competitive_programming_v2] read 20,000
+[sft_competitive_programming_v2] read 30,000
+[sft_competitive_programming_v2] read 40,000
+[sft_competitive_programming_v2] read 50,000
+[sft_competitive_programming_v2] read 60,000
+[sft_competitive_programming_v2] read 70,000
+'[Errno 104] Connection reset by peer' thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/competitive_programming_cpp_00.jsonl
+Retrying in 1s [Retry 1/5].
+[sft_competitive_programming_v2] read 80,000
+[sft_competitive_programming_v2] read 90,000
+[sft_competitive_programming_v2] read 100,000
+[sft_competitive_programming_v2] read 110,000
+[sft_competitive_programming_v2] read 120,000
+[sft_competitive_programming_v2] read 130,000
+[sft_competitive_programming_v2] read 140,000
+[sft_competitive_programming_v2] read 150,000
+[sft_competitive_programming_v2] read 160,000
+[sft_competitive_programming_v2] read 170,000
+[sft_competitive_programming_v2] read 180,000
+[sft_competitive_programming_v2] read 190,000
+[sft_competitive_programming_v2] read 200,000
+[sft_competitive_programming_v2] read 210,000
+[sft_competitive_programming_v2] read 220,000
+[sft_competitive_programming_v2] read 230,000
+[sft_competitive_programming_v2] read 240,000
+[sft_competitive_programming_v2] read 250,000
+[sft_competitive_programming_v2] read 260,000
+[sft_competitive_programming_v2] read 270,000
+[sft_competitive_programming_v2] read 280,000
+[sft_competitive_programming_v2] read 290,000
+[sft_competitive_programming_v2] read 300,000
+[sft_competitive_programming_v2] read 310,000
+[sft_competitive_programming_v2] read 320,000
+[sft_competitive_programming_v2] read 330,000
+[sft_competitive_programming_v2] read 340,000
+[sft_competitive_programming_v2] read 350,000
+[sft_competitive_programming_v2] read 360,000
+[sft_competitive_programming_v2] read 370,000
+[sft_competitive_programming_v2] read 380,000
+[sft_competitive_programming_v2] read 390,000
+[sft_competitive_programming_v2] read 400,000
+[sft_competitive_programming_v2] read 410,000
+[sft_competitive_programming_v2] read 420,000
+[sft_competitive_programming_v2] read 430,000
+[sft_competitive_programming_v2] read 440,000
+'peer closed connection without sending complete message body (received 6680016 bytes, expected 10633369)' thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/competitive_programming_python_00.jsonl
+Retrying in 1s [Retry 1/5].
+'peer closed connection without sending complete message body (received 6680016 bytes, expected 10633369)' thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/competitive_programming_python_00.jsonl
+Retrying in 2s [Retry 2/5].
+'The read operation timed out' thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/competitive_programming_python_00.jsonl
+Retrying in 4s [Retry 3/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/competitive_programming_python_00.jsonl
+Retrying in 8s [Retry 4/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/competitive_programming_python_00.jsonl
+Retrying in 8s [Retry 5/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/competitive_programming_python_00.jsonl
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/competitive_programming_python_01.jsonl
+Retrying in 1s [Retry 1/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/competitive_programming_python_01.jsonl
+Retrying in 2s [Retry 2/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/competitive_programming_python_01.jsonl
+Retrying in 4s [Retry 3/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/competitive_programming_python_01.jsonl
+Retrying in 8s [Retry 4/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/competitive_programming_python_01.jsonl
+Retrying in 8s [Retry 5/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/competitive_programming_python_01.jsonl
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/exercism.jsonl
+Retrying in 1s [Retry 1/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/exercism.jsonl
+Retrying in 2s [Retry 2/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/exercism.jsonl
+Retrying in 4s [Retry 3/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/exercism.jsonl
+Retrying in 8s [Retry 4/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/exercism.jsonl
+Retrying in 8s [Retry 5/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/exercism.jsonl
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/text_to_sql.jsonl
+Retrying in 1s [Retry 1/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/text_to_sql.jsonl
+Retrying in 2s [Retry 2/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/text_to_sql.jsonl
+Retrying in 4s [Retry 3/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/text_to_sql.jsonl
+Retrying in 8s [Retry 4/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/text_to_sql.jsonl
+Retrying in 8s [Retry 5/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-Competitive-Programming-v2/resolve/ac78e380564369023cecdbdee77d54bdeb561f70/data/text_to_sql.jsonl
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-CUDA-v1/resolve/2cd2ec4a3c435e67f21ece37553015c4164cb206/data/train.jsonl
+Retrying in 1s [Retry 1/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-CUDA-v1/resolve/2cd2ec4a3c435e67f21ece37553015c4164cb206/data/train.jsonl
+Retrying in 2s [Retry 2/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-CUDA-v1/resolve/2cd2ec4a3c435e67f21ece37553015c4164cb206/data/train.jsonl
+Retrying in 4s [Retry 3/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-CUDA-v1/resolve/2cd2ec4a3c435e67f21ece37553015c4164cb206/data/train.jsonl
+Retrying in 8s [Retry 4/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-CUDA-v1/resolve/2cd2ec4a3c435e67f21ece37553015c4164cb206/data/train.jsonl
+Retrying in 8s [Retry 5/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-CUDA-v1/resolve/2cd2ec4a3c435e67f21ece37553015c4164cb206/data/train.jsonl
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-CUDA-v1/resolve/2cd2ec4a3c435e67f21ece37553015c4164cb206/data/train.jsonl
+Retrying in 1s [Retry 1/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-CUDA-v1/resolve/2cd2ec4a3c435e67f21ece37553015c4164cb206/data/train.jsonl
+Retrying in 2s [Retry 2/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-CUDA-v1/resolve/2cd2ec4a3c435e67f21ece37553015c4164cb206/data/train.jsonl
+Retrying in 4s [Retry 3/5].
+HTTP Error 502 thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-CUDA-v1/resolve/2cd2ec4a3c435e67f21ece37553015c4164cb206/data/train.jsonl
+Retrying in 8s [Retry 4/5].
+[sft_opencode_v1] read 10,000
+[sft_opencode_v1] read 20,000
+[sft_opencode_v1] read 30,000
+[sft_opencode_v1] read 40,000
+[sft_opencode_v1] read 50,000
+[sft_opencode_v1] read 60,000
+[sft_opencode_v1] read 70,000
+[sft_opencode_v1] read 80,000
+[sft_opencode_v1] read 90,000
+[sft_opencode_v1] read 100,000
+[sft_opencode_v1] read 110,000
+[sft_opencode_v1] read 120,000
+[sft_opencode_v1] read 130,000
+'The read operation timed out' thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-OpenCode-v1/resolve/556d5237acff203f3e1a0be49428634c3606cda2/bash_only_tool/data.jsonl
+Retrying in 1s [Retry 1/5].
+'The read operation timed out' thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-OpenCode-v1/resolve/556d5237acff203f3e1a0be49428634c3606cda2/bash_only_tool/data.jsonl
+Retrying in 2s [Retry 2/5].
+[sft_opencode_v1] read 140,000
+[sft_opencode_v1] read 150,000
+[sft_opencode_v1] read 160,000
+[sft_opencode_v1] read 170,000
+[sft_opencode_v1] read 180,000
+'The read operation timed out' thrown while requesting GET https://huggingface.co/datasets/nvidia/Nemotron-SFT-OpenCode-v1/resolve/556d5237acff203f3e1a0be49428634c3606cda2/bash_only_tool/data.jsonl
+Retrying in 1s [Retry 1/5].
+[sft_opencode_v1] read 190,000
+[sft_opencode_v1] read 200,000
+[sft_opencode_v1] read 210,000
+[sft_opencode_v1] read 220,000
+[sft_opencode_v1] read 230,000
+[sft_opencode_v1] read 240,000
+[sft_opencode_v1] read 250,000
+[sft_opencode_v1] read 260,000
+[sft_opencode_v1] read 270,000
+[sft_opencode_v1] read 280,000
+[sft_opencode_v1] read 290,000
+[sft_opencode_v1] read 300,000
+[sft_opencode_v1] read 310,000
+[sft_opencode_v1] read 320,000
+[sft_opencode_v1] read 330,000
+[sft_opencode_v1] read 340,000
+[sft_opencode_v1] read 350,000
+[sft_opencode_v1] read 360,000
+[sft_opencode_v1] read 370,000
+[sft_opencode_v1] read 380,000
+[sft_opencode_v1] read 390,000
+[sft_opencode_v1] read 400,000
+[sft_opencode_v1] read 410,000
+[sft_opencode_v1] read 420,000
+[sft_opencode_v1] read 430,000
+[sft_opencode_v1] read 440,000
+[sft_opencode_v1] read 450,000
+[sft_opencode_v1] read 460,000
+[genrm_v1] read 10,000
+[genrm_v1] read 20,000
+[genrm_v1] read 30,000
+[genrm_v1] read 40,000
+[genrm_v1] read 50,000
+[genrm_v1] read 60,000
+[genrm_v1] read 70,000
+[genrm_v1] read 80,000
+[genrm_v1] read 90,000
+[genrm_v1] read 100,000
+[genrm_v1] read 110,000
+[genrm_v1] read 120,000
+[genrm_v1] read 130,000
+[genrm_v1] read 140,000
+[genrm_v1] read 150,000
+[genrm_v1] read 160,000
+[genrm_v1] read 170,000
+[genrm_v1] read 180,000
+[genrm_v1] read 190,000
+[genrm_v1] read 200,000
+[genrm_v1] read 210,000
+[genrm_v1] read 220,000
+[genrm_v1] read 230,000
+[genrm_v1] read 240,000
+[genrm_v1] read 250,000
+[genrm_v1] read 260,000
+[genrm_v1] read 270,000
+[genrm_v1] read 280,000
+[genrm_v1] read 290,000
+[rl_coding_competitive] read 10,000
+/usr/lib/python3.14/multiprocessing/resource_tracker.py:396: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-ojepw4ao'}
+  warnings.warn(

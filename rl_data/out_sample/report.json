@@ -1,0 +1,214 @@
+{
+  "sources": {
+    "genrm_v1": {
+      "read": 200,
+      "extracted_candidates": 0,
+      "accepted": {},
+      "rejected_total": 200,
+      "meta": {
+        "repo": "nvidia/Nemotron-RLHF-GenRM-v1",
+        "revision": "9c06d8c31f1d44be3b7e4c0c23ebf08be750647c",
+        "license": "odc-by",
+        "license_source": "dataset_card",
+        "license_name": null,
+        "license_link": null,
+        "gated": false,
+        "n_files": 0,
+        "license_flags": []
+      },
+      "load_errors": []
+    },
+    "rl_coding_competitive": {
+      "read": 200,
+      "extracted_candidates": 200,
+      "accepted": {
+        "grpo": 200
+      },
+      "rejected_total": 0,
+      "meta": {
+        "repo": "nvidia/Nemotron-RL-coding-competitive_coding",
+        "revision": "97c48c488654acfc973846f5db411cb36081ca7b",
+        "license": "cc-by-sa-4.0",
+        "license_source": "dataset_card",
+        "license_name": null,
+        "license_link": null,
+        "gated": false,
+        "n_files": 0,
+        "license_flags": [
+          "share_alike"
+        ]
+      },
+      "load_errors": []
+    },
+    "rl_math_v2": {
+      "read": 200,
+      "extracted_candidates": 73,
+      "accepted": {
+        "grpo": 70
+      },
+      "rejected_total": 130,
+      "meta": {
+        "repo": "nvidia/Nemotron-RL-Math-v2",
+        "revision": "bef4ee9a513461127229e951ba110c10eb318a0f",
+        "license": "cc-by-4.0",
+        "license_source": "dataset_card",
+        "license_name": null,
+        "license_link": null,
+        "gated": false,
+        "n_files": 0,
+        "license_flags": []
+      },
+      "load_errors": []
+    },
+    "sft_competitive_programming_v2": {
+      "read": 200,
+      "extracted_candidates": 200,
+      "accepted": {
+        "dpo_pending": 63
+      },
+      "rejected_total": 137,
+      "meta": {
+        "repo": "nvidia/Nemotron-SFT-Competitive-Programming-v2",
+        "revision": "ac78e380564369023cecdbdee77d54bdeb561f70",
+        "license": "cc-by-4.0+odc-by+mit",
+        "license_source": "dataset_card",
+        "license_name": null,
+        "license_link": null,
+        "gated": false,
+        "n_files": 8,
+        "license_flags": []
+      },
+      "load_errors": []
+    },
+    "sft_cuda_v1": {
+      "read": 200,
+      "extracted_candidates": 0,
+      "accepted": {},
+      "rejected_total": 200,
+      "meta": {
+        "repo": "nvidia/Nemotron-SFT-CUDA-v1",
+        "revision": "2cd2ec4a3c435e67f21ece37553015c4164cb206",
+        "license": "cc-by-4.0",
+        "license_source": "dataset_card",
+        "license_name": null,
+        "license_link": null,
+        "gated": false,
+        "n_files": 0,
+        "license_flags": []
+      },
+      "load_errors": []
+    },
+    "sft_math_v4": {
+      "read": 200,
+      "extracted_candidates": 200,
+      "accepted": {
+        "dpo_pending": 153
+      },
+      "rejected_total": 47,
+      "meta": {
+        "repo": "nvidia/Nemotron-SFT-Math-v4",
+        "revision": "6ff59db36a066c3382c1febb8d0b4a87d14320c6",
+        "license": "cc-by-4.0+cc-by-sa-4.0",
+        "license_source": "dataset_card",
+        "license_name": null,
+        "license_link": null,
+        "gated": false,
+        "n_files": 14,
+        "license_flags": [
+          "share_alike"
+        ]
+      },
+      "load_errors": []
+    },
+    "sft_opencode_v1": {
+      "read": 200,
+      "extracted_candidates": 17,
+      "accepted": {
+        "dpo_pending": 17
+      },
+      "rejected_total": 183,
+      "meta": {
+        "repo": "nvidia/Nemotron-SFT-OpenCode-v1",
+        "revision": "556d5237acff203f3e1a0be49428634c3606cda2",
+        "license": "cc-by-4.0",
+        "license_source": "dataset_card",
+        "license_name": null,
+        "license_link": null,
+        "gated": false,
+        "n_files": 0,
+        "license_flags": []
+      },
+      "load_errors": []
+    }
+  },
+  "rejections": {
+    "genrm_v1|dpo|genrm_judge_training_prompt": 193,
+    "genrm_v1|dpo|genrm_unrecognized_structure": 7,
+    "rl_math_v2|grpo|duplicate_prompt": 3,
+    "rl_math_v2|grpo|empty_prompt": 127,
+    "sft_competitive_programming_v2|dpo_pending|response_too_long": 137,
+    "sft_cuda_v1|dpo_pending|tool_use_trajectory": 200,
+    "sft_math_v4|dpo_pending|response_too_long": 47,
+    "sft_opencode_v1|dpo_pending|tool_use_trajectory": 183
+  },
+  "domain_distribution": {
+    "dpo_pending|competitive_programming|combinatorics": 3,
+    "dpo_pending|competitive_programming|geometry": 3,
+    "dpo_pending|competitive_programming|graph": 4,
+    "dpo_pending|competitive_programming|greedy_sorting": 8,
+    "dpo_pending|competitive_programming|implementation": 32,
+    "dpo_pending|competitive_programming|math_number_theory": 3,
+    "dpo_pending|competitive_programming|string": 10,
+    "dpo_pending|general_coding|bug_fix": 8,
+    "dpo_pending|general_coding|explanation": 5,
+    "dpo_pending|general_coding|other": 4,
+    "dpo_pending|mathematics|algebra": 29,
+    "dpo_pending|mathematics|calculus_analysis": 20,
+    "dpo_pending|mathematics|combinatorics": 4,
+    "dpo_pending|mathematics|general": 57,
+    "dpo_pending|mathematics|geometry": 9,
+    "dpo_pending|mathematics|inequalities": 3,
+    "dpo_pending|mathematics|linear_algebra": 12,
+    "dpo_pending|mathematics|number_theory": 10,
+    "dpo_pending|mathematics|probability_statistics": 9,
+    "grpo|competitive_programming|combinatorics": 9,
+    "grpo|competitive_programming|data_structures": 2,
+    "grpo|competitive_programming|dynamic_programming": 2,
+    "grpo|competitive_programming|geometry": 11,
+    "grpo|competitive_programming|graph": 13,
+    "grpo|competitive_programming|greedy_sorting": 21,
+    "grpo|competitive_programming|implementation": 87,
+    "grpo|competitive_programming|interactive": 1,
+    "grpo|competitive_programming|math_number_theory": 17,
+    "grpo|competitive_programming|string": 37,
+    "grpo|mathematics|algebra": 6,
+    "grpo|mathematics|calculus_analysis": 24,
+    "grpo|mathematics|combinatorics": 5,
+    "grpo|mathematics|functional_equations": 1,
+    "grpo|mathematics|general": 26,
+    "grpo|mathematics|linear_algebra": 4,
+    "grpo|mathematics|number_theory": 2,
+    "grpo|mathematics|probability_statistics": 2
+  },
+  "license_distribution": {
+    "dpo_pending|sft_competitive_programming_v2|cc-by-4.0": 63,
+    "dpo_pending|sft_math_v4|cc-by-4.0": 111,
+    "dpo_pending|sft_math_v4|cc-by-sa-4.0": 42,
+    "dpo_pending|sft_opencode_v1|cc-by-4.0": 17,
+    "grpo|rl_coding_competitive|cc-by-sa-4.0": 200,
+    "grpo|rl_math_v2|cc-by-4.0": 70
+  },
+  "license_flags": {
+    "dpo_pending|sft_math_v4|share_alike": 42,
+    "grpo|rl_coding_competitive|share_alike": 200
+  },
+  "verifier_types": {
+    "competitive_programming|unit_tests|stdio_io_lists": 200,
+    "mathematics|math_answer|-": 70
+  },
+  "duplicate_prompt_verifier_conflicts": {},
+  "warnings": [
+    "sft_math_v4: license `cc-by-4.0+cc-by-sa-4.0` flags ['share_alike'] - Derived from Nemotron-Math-v2 problems (AoPS, Math StackExchange/MathOverflow). Parts of the Math-v2 family carry CC BY-SA terms; resolved license is taken from the dataset card at runtime.\n",
+    "rl_coding_competitive: license `cc-by-sa-4.0` flags ['share_alike']"
+  ]
+}
