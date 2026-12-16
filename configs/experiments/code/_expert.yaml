@@ -1,0 +1,13 @@
+extends: ../../base.yaml
+expert: code
+eval:
+  prompts: ["{data}/code/rl_general/generation_{split}.jsonl", "{data}/code/rl_competitive/generation_{split}.jsonl"]
+  k: 8
+  max_tokens: 4096
+  pass_k: [1, 4, 8]
+lm_eval:
+  tasks: [humaneval, mbpp]         # swap for humaneval_plus / mbpp_plus if your lm-eval has them
+  apply_chat_template: true
+  confirm_run_unsafe_code: true    # executes generated code locally: run inside a container
+  max_model_len: 8192
+  gen_kwargs: {temperature: 0.2, top_p: 0.95, max_gen_toks: 2048}

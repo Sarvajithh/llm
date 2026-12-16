@@ -1,0 +1,6 @@
+# Reference: the official post-trained Qwen3-1.7B (thinking mode), no adapter.
+extends: _expert.yaml
+arm: Q
+stage: eval
+adapter: none
+model: {name: Qwen/Qwen3-1.7B}

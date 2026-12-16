@@ -1,0 +1,12 @@
+# SFT phase A: general coding, mostly non-thinking, <= 2K tokens.
+extends: _expert.yaml
+arm: SA
+stage: sft
+model: {max_seq_length: 2048}
+sft:
+  train: ["{data}/code/sft_general/train.jsonl"]
+  validation: ["{data}/code/sft_general/validation.jsonl"]
+  num_train_epochs: 1
+  learning_rate: 1.0e-4
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4

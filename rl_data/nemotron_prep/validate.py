@@ -3,6 +3,7 @@
 Structural guarantees checked here
   * DPO records come from role=preference sources only and have chosen != rejected.
   * GRPO records come from role=rl sources only, carry a real verifier payload, and math_answer <-> mathematics.
+    tool_call_match records need an expected_action (tool name + arguments) and the tool schemas.
     => SFT-only data (e.g. CUDA SFT) can never validate as GRPO.
   * dpo_pending records are explicitly marked requires_preference_generation.
 """
@@ -67,6 +68,14 @@ def validate_record(stage: str, rec: Dict[str, Any]) -> List[str]:
                 probs.append("math_without_expected_answer")
             if rec["domain"] != "mathematics":
                 probs.append("math_answer_outside_mathematics")
+        elif vt == "tool_call_match":
+            ea = vm.get("expected_action")
+            if not isinstance(ea, dict) or not _nonempty(ea.get("name")):
+                probs.append("tool_call_without_expected_action")
+            if not _nonempty(vm.get("tools")):
+                probs.append("tool_call_without_tools")
+            if rec["domain"] == "mathematics":
+                probs.append("tool_call_in_mathematics")
         elif vt == "unit_tests":
             if not _nonempty(vm.get("tests")):
                 probs.append("unit_tests_without_tests")
@@ -115,5 +124,25 @@ def validate_output_dir(root: str, max_examples: int = 20) -> Dict[str, Any]:
                     problems[(stage, p)] += 1
                 if ps and len(examples) < max_examples:
                     examples.append({"file": path, "row": i, "problems": ps})
+    load_problems = _report_load_problems(root)
     return {"records": dict(counts), "problems": {f"{s}|{p}": n for (s, p), n in problems.items()},
-            "examples": examples, "ok": not problems}
+            "examples": examples, "load_problems": load_problems, "ok": not problems and not load_problems}
+
+
+def _report_load_problems(root: str) -> List[str]:
+    """A run whose report.json lists load errors or failed files is incomplete, even if every record is valid."""
+    path = os.path.join(root, "report.json")
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, encoding="utf-8") as fh:
+            rep = json.load(fh)
+    except Exception as e:
+        return [f"report.json unreadable: {type(e).__name__}"]
+    out = [f"{s}: {e}" for s, v in (rep.get("sources") or {}).items() for e in (v.get("load_errors") or [])]
+    seen = set(out)
+    for f in rep.get("files_failed") or []:
+        msg = f"{f.get('source')}: {f.get('file')}: {f.get('error')}"
+        if not any(m.startswith(f"{f.get('source')}: {f.get('file')}:") for m in seen):
+            out.append(msg)
+    return out

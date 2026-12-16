@@ -1,0 +1,6 @@
+# Ablation: same recipe and token budget as S on naive data (rl_data build --naive).
+extends: S.yaml
+arm: N1
+sft:
+  train: ["rl_data/data/experts_naive/math/sft/train.jsonl"]
+  validation: ["{data}/math/sft/validation.jsonl"]     # same held-out data as S

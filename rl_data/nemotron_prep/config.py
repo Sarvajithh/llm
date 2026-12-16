@@ -14,7 +14,8 @@ import yaml
 
 DOMAINS = ("mathematics", "competitive_programming", "general_coding", "cuda_programming")
 ROLES = ("sft", "preference", "rl")
-VERIFIER_TYPES = ("math_answer", "unit_tests")
+VERIFIER_TYPES = ("math_answer", "unit_tests", "tool_call_match")
+ROW_FILTER_OPS = {"eq", "ne", "gte", "lte", "gt", "lt", "in", "not_in", "empty", "nonempty"}
 
 RUN_DEFAULTS: Dict[str, Any] = {
     "output_dir": "out",
@@ -33,6 +34,9 @@ RUN_DEFAULTS: Dict[str, Any] = {
     "max_responses_per_prompt_pending": 8,
     "max_pairs_per_prompt": None,
     "progress_every": 10_000,
+    "naive": False,                    # N1 ablation data: no quality filters, no dedup, no per-prompt caps
+    "per_file_download": "auto",       # auto (download unless --sample) | always | never (stream)
+    "parquet_row_group_rows": 2_000,   # parquet output is written in row groups of this size
 }
 
 EXTRACTION_DEFAULTS: Dict[str, Any] = {
@@ -43,7 +47,10 @@ EXTRACTION_DEFAULTS: Dict[str, Any] = {
     "min_standalone_chars": 25,
     "reasoning": "keep",               # keep (prepend <think>) | strip (counted in provenance)
     "allow_tool_trajectories": False,
-    "resolve_hf_placeholders": False,  # experimental, see README
+    "resolve_hf_placeholders": False,  # see README "RL-Math-v2 placeholders"
+    "placeholder_max_memory_mb": 8000, # external datasets above this are read lazily per row group
+    "tool_trajectories": "reject",     # reject | final_answer_only (per-source override allowed)
+    "tool_trajectory_require_code_block": True,
 }
 
 FILTER_DEFAULTS: Dict[str, Any] = {
@@ -97,6 +104,17 @@ SOURCE_DEFAULTS: Dict[str, Any] = {
     "quarantine_reasons": ["unresolved_hf_placeholder", "genrm_unrecognized_structure"],
     "fields": {},
     "preference": {},
+    "placeholder_strip_patterns": [],  # regexes removed from resolved external prompts
+    "tool_trajectories": None,         # per-source override of extraction.tool_trajectories
+    "subdomain_hint": None,            # fixed subdomain (overrides the keyword subdomain)
+    "enabled": True,                   # false: skipped by `run` unless named with --only
+    "thinking": None,                  # true: reasoning-mode data; false: plain answers (recorded in provenance)
+    "row_filters": [],                 # [{field, op, value}]: rows failing any are rejected as row_filter:<field>
+    "drop_fields": [],                 # dotted paths removed from every row before extraction (e.g. huge reference solutions)
+    "response_code_fence": None,       # e.g. "python": wrap bare-code SFT responses in a fenced block
+    "extraction": {},                  # per-source override of the global extraction settings
+    "filters": {},                     # per-source override of the global filters
+    "tool_trajectory_require_code_block": None,
 }
 
 _ID = ["id", "uuid", "problem_id", "question_id", "unique_id", "task_id", "sample_id"]
@@ -143,7 +161,9 @@ ROLE_FIELD_DEFAULTS: Dict[str, Dict[str, Any]] = {
             "entry_point": ["entry_point", "fn_name", "verifier_metadata.fn_name"],
             "checker": ["checker", "grader", "verifier_metadata.checker"],
         },
-        "placeholder": ["_hf_placeholder", "hf_placeholder"],
+        "placeholder": ["_hf_question_placeholder", "_hf_placeholder", "hf_placeholder"],
+        "tool_schemas": ["responses_create_params.tools", "tools"],              # tool_call_match only
+        "expected_action": ["expected_action", "verifier_metadata.expected_action"],
         "json_fields": ["verifier_metadata"],
         "meta": _META,
         "license": ["license"],
@@ -177,6 +197,11 @@ def finalize_source(raw: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, Any]:
         raise ValueError(f"{s['name']}: bad load_mode")
     s["fields"] = {**ROLE_FIELD_DEFAULTS[s["role"]], **(raw.get("fields") or {})}
     s["preference"] = deep_merge(cfg["preference"], raw.get("preference") or {})
+    s["filters"] = deep_merge(cfg["filters"], raw.get("filters") or {})
+    s["extraction"] = deep_merge(cfg["extraction"], raw.get("extraction") or {})
+    for rf in s["row_filters"]:
+        if rf.get("op", "eq") not in ROW_FILTER_OPS or "field" not in rf:
+            raise ValueError(f"{s['name']}: bad row_filter {rf} (ops: {sorted(ROW_FILTER_OPS)})")
     return s
 
 
@@ -202,6 +227,9 @@ def load_config_dict(raw: Dict[str, Any], overrides: Optional[Dict[str, Any]] = 
         raise ValueError("extraction.prompt_format must be text or messages")
     if cfg["extraction"]["reasoning"] not in ("keep", "strip"):
         raise ValueError("extraction.reasoning must be keep or strip")
+    for scope in [cfg["extraction"]] + cfg["sources"]:
+        if scope.get("tool_trajectories") not in (None, "reject", "final_answer_only"):
+            raise ValueError(f"tool_trajectories must be reject or final_answer_only, got {scope['tool_trajectories']!r}")
     return cfg
 
 

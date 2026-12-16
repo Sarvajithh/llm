@@ -1,5 +1,6 @@
 datasets>=2.19
 huggingface_hub>=0.23
 pyyaml>=6.0
+transformers>=4.51   # Qwen3 tokenizer + chat template for `build` token counts
 pyarrow>=14.0      # only needed for run.format: parquet and for validating parquet output
 pytest>=7.0        # only for tests/

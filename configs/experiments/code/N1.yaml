@@ -1,0 +1,12 @@
+# Ablation: phase A + B recipe on naive data, one run (same token budget as SA + S).
+extends: _expert.yaml
+arm: N1
+stage: sft
+sft:
+  train: ["rl_data/data/experts_naive/code/sft_general/train.jsonl",
+          "rl_data/data/experts_naive/code/sft_competitive/train.jsonl"]
+  validation: ["{data}/code/sft_general/validation.jsonl"]
+  num_train_epochs: 1
+  learning_rate: 1.0e-4
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16

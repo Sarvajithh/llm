@@ -1,0 +1,5 @@
+extends: _expert.yaml
+arm: Q
+stage: eval
+adapter: none
+model: {name: Qwen/Qwen3-1.7B}
